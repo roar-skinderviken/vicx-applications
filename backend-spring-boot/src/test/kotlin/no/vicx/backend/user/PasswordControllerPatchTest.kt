@@ -1,6 +1,5 @@
 package no.vicx.backend.user
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ninjasquad.springmockk.MockkBean
 import io.kotest.data.Row3
 import io.kotest.data.forAll
@@ -38,7 +37,10 @@ class PasswordControllerPatchTest(
 
                 val body = ChangePasswordVm("~current-password~", VicxUser.VALID_PLAINTEXT_PASSWORD)
 
-                val resultActions = mockMvc.perform(createValidChangePasswordRequest(body))
+                val resultActions =
+                    mockMvc.perform(
+                        createValidChangePasswordRequest(objectMapper.writeValueAsString(body)),
+                    )
 
                 Then("expect BadRequest and validation error") {
                     resultActions
@@ -55,7 +57,10 @@ class PasswordControllerPatchTest(
 
                 val body = ChangePasswordVm("~current-password~", VicxUser.VALID_PLAINTEXT_PASSWORD)
 
-                val resultActions = mockMvc.perform(createValidChangePasswordRequest(body))
+                val resultActions =
+                    mockMvc.perform(
+                        createValidChangePasswordRequest(objectMapper.writeValueAsString(body)),
+                    )
 
                 Then("expect OK") {
                     resultActions
@@ -113,7 +118,10 @@ class PasswordControllerPatchTest(
                 ),
             ) { body, field, expectedError ->
                 When("performing invalid patch request: $body $field") {
-                    val resultActions = mockMvc.perform(createValidChangePasswordRequest(body))
+                    val resultActions =
+                        mockMvc.perform(
+                            createValidChangePasswordRequest(objectMapper.writeValueAsString(body)),
+                        )
 
                     Then("expect BadRequest and validation error") {
                         resultActions
@@ -125,11 +133,6 @@ class PasswordControllerPatchTest(
         }
     }) {
     companion object {
-        private val objectMapper = ObjectMapper()
-
-        private fun createValidChangePasswordRequest(content: ChangePasswordVm) =
-            createValidChangePasswordRequest(objectMapper.writeValueAsString(content))
-
         private fun createValidChangePasswordRequest(content: String) =
             patch("/api/user/password")
                 .content(content)

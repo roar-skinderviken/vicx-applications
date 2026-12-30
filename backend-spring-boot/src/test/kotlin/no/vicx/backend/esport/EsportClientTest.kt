@@ -1,11 +1,11 @@
 package no.vicx.backend.esport
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.kotest.core.spec.style.StringSpec
 import io.mockk.every
 import io.mockk.mockk
 import no.vicx.backend.esport.vm.EsportMatchVm
 import no.vicx.backend.esport.vm.MatchType
+import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -14,9 +14,12 @@ import org.springframework.web.reactive.function.client.ExchangeFunction
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
+import tools.jackson.databind.ObjectMapper
 
-class EsportClientTest :
-    StringSpec({
+@SpringBootTest
+class EsportClientTest(
+    objectMapper: ObjectMapper,
+) : StringSpec({
         val exchangeFunction: ExchangeFunction = mockk()
 
         val webClientBuilder =
@@ -54,8 +57,6 @@ class EsportClientTest :
         }
     }) {
     companion object {
-        private val objectMapper = ObjectMapper()
-
         private val expectedMatch =
             EsportMatchVm(
                 42L,

@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.servlet.MockMvc
+import tools.jackson.databind.ObjectMapper
 
 @AutoConfigureWebTestClient
 @Import(SecurityConfig::class)
@@ -26,6 +27,9 @@ abstract class BaseWebMvcTest(
 
     @Autowired
     lateinit var webTestClient: WebTestClient
+
+    @Autowired
+    lateinit var objectMapper: ObjectMapper
 
     @MockkBean
     lateinit var opaqueTokenIntrospector: OpaqueTokenIntrospector
