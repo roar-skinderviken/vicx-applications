@@ -18,7 +18,7 @@ spring:
           messaging-client-oidc:
             provider: spring
             client-id: next-app-client
-            client-secret: secret
+            client-secret: ${CLIENT_SECRET}
             authorization-grant-type: authorization_code
             redirect-uri: "http://localhost:8085/login/oauth2/code/{registrationId}"
             scope: openid, profile

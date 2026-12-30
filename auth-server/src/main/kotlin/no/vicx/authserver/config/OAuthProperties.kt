@@ -8,7 +8,7 @@ import java.time.Duration
 
 @Validated
 @ConfigurationProperties("oauth")
-data class OAuthProperties(
+class OAuthProperties(
     @field:NotBlank val clientId: String,
     @field:NotBlank val clientSecret: String,
     @field:NotBlank val redirectUri: String,

@@ -1,20 +1,27 @@
 package sample.web;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.reactive.function.client.WebClientException;
 
 import static org.springframework.security.oauth2.client.web.reactive.function.client.ServletOAuth2AuthorizedClientExchangeFilterFunction.oauth2AuthorizedClient;
 
 @Controller
 public class MessagesController {
+    private static final Logger LOG = LoggerFactory.getLogger(MessagesController.class);
+
     private final RestClient restClient;
     private final WebClient webClient;
 
@@ -79,9 +86,11 @@ public class MessagesController {
         return "index";
     }
 
-    @ExceptionHandler(WebClientResponseException.class)
-    public String handleError(Model model, WebClientResponseException ex) {
-        model.addAttribute("error", ex.getMessage());
+    @ExceptionHandler({RestClientException.class, WebClientException.class})
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    public String handleError(Model model, RuntimeException ex) {
+        LOG.warn("Messages backend request failed ({})", ex.getClass().getSimpleName());
+        model.addAttribute("error", "Could not load messages from the backend.");
         return "index";
     }
 }

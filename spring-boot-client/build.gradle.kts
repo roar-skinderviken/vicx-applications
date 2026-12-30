@@ -1,5 +1,6 @@
 plugins {
     id("vicx-spring-boot")
+    id("vicx-kotlin")
 }
 
 java {
@@ -16,8 +17,6 @@ dependencies {
     implementation("org.springframework:spring-webflux")
     implementation("org.webjars:webjars-locator-core")
     implementation(libs.webjars.bootstrap)
-    compileOnly(libs.webjars.popper.js)
-    compileOnly(libs.webjars.jquery)
 }
 
 springBoot {

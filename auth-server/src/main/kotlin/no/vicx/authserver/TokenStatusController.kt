@@ -1,5 +1,6 @@
 package no.vicx.authserver
 
+import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType
@@ -14,27 +15,18 @@ class TokenStatusController(
     @GetMapping("token-status")
     fun tokenStatus(
         @RequestParam token: String,
-    ): ResponseEntity<*> {
-        val authorization =
-            authorizationService.findByToken(token, OAuth2TokenType.ACCESS_TOKEN)
+    ): ResponseEntity<String> {
+        val accessToken =
+            authorizationService.findByToken(token, OAuth2TokenType.ACCESS_TOKEN)?.accessToken
+                ?: return ResponseEntity
+                    .notFound()
+                    .cacheControl(CacheControl.noStore())
+                    .build()
 
-        if (authorization == null) {
-            log.warn("Non-existent token: {}", token)
-            return ResponseEntity.notFound().build<Any>()
-        }
-
-        val accessToken = authorization.accessToken
-
-        return if (accessToken!!.isInvalidated) {
-            log.info("Token isInvalidated: {}", token)
-            ResponseEntity.ok("Token isInvalidated")
-        } else {
-            log.info("Token not invalidated: {}", token)
-            ResponseEntity.ok("Token not invalidated")
-        }
-    }
-
-    companion object {
-        private val log = loggerFor<TokenStatusController>()
+        val status = if (accessToken.isInvalidated) "Token isInvalidated" else "Token not invalidated"
+        return ResponseEntity
+            .ok()
+            .cacheControl(CacheControl.noStore())
+            .body(status)
     }
 }

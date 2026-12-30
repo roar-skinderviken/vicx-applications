@@ -12,6 +12,7 @@ import org.springframework.security.authentication.ProviderManager
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -74,37 +75,34 @@ class SecurityConfig {
     fun securityFilterChain(
         http: HttpSecurity,
         tokenAuthenticationManagerResolver: AuthenticationManagerResolver<HttpServletRequest>,
-    ): SecurityFilterChain =
-        http
-            .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-            .csrf { csrfConfigurer -> csrfConfigurer.disable() }
-            .cors {}
-            .formLogin { formLoginConfigurer -> formLoginConfigurer.disable() }
-            .authorizeHttpRequests { authorize ->
-                authorize
-                    .requestMatchers(EndpointRequest.to(HealthEndpoint::class.java))
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/gitproperties")
-                    .permitAll()
-                    .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/esport")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/user")
-                    .permitAll()
-                    .requestMatchers("/graphiql", "/graphql")
-                    .permitAll()
-                    .requestMatchers("/messages")
-                    .hasRole("USER")
-                    .requestMatchers("/api/**")
-                    .hasRole("USER")
-                    .requestMatchers("/error")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/stackoverflow/get-base-models")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated()
-            }.oauth2ResourceServer { oauth2 ->
-                oauth2.authenticationManagerResolver(tokenAuthenticationManagerResolver)
-            }.build()
+    ): SecurityFilterChain {
+        http {
+            sessionManagement {
+                sessionCreationPolicy = SessionCreationPolicy.STATELESS
+            }
+            csrf { disable() }
+            cors {}
+            formLogin { disable() }
+            authorizeHttpRequests {
+                authorize(EndpointRequest.to(HealthEndpoint::class.java), permitAll)
+                authorize(HttpMethod.GET, "/gitproperties", permitAll)
+                authorize("/v3/api-docs/**", permitAll)
+                authorize("/swagger-ui/**", permitAll)
+                authorize("/swagger-ui.html", permitAll)
+                authorize(HttpMethod.GET, "/api/esport", permitAll)
+                authorize(HttpMethod.POST, "/api/user", permitAll)
+                authorize("/graphiql", permitAll)
+                authorize("/graphql", permitAll)
+                authorize("/messages", hasRole("USER"))
+                authorize("/api/**", hasRole("USER"))
+                authorize("/error", permitAll)
+                authorize(HttpMethod.GET, "/stackoverflow/get-base-models", permitAll)
+                authorize(access = authenticated)
+            }
+            oauth2ResourceServer {
+                authenticationManagerResolver = tokenAuthenticationManagerResolver
+            }
+        }
+        return http.build()
+    }
 }

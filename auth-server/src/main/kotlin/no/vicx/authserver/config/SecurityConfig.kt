@@ -10,6 +10,7 @@ import org.springframework.http.MediaType
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer
+import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
@@ -46,22 +47,22 @@ class SecurityConfig {
     fun authorizationServerSecurityFilterChain(http: HttpSecurity): SecurityFilterChain {
         val authorizationServerConfigurer = OAuth2AuthorizationServerConfigurer()
 
-        http
-            .cors {} // required for Swagger on localhost
-            .securityMatcher(authorizationServerConfigurer.endpointsMatcher)
-            .with(authorizationServerConfigurer) { authorizationServer ->
-                authorizationServer.oidc {}
-            }.authorizeHttpRequests { authorize ->
-                authorize.anyRequest().authenticated()
+        http {
+            cors {}
+            securityMatcher(authorizationServerConfigurer.endpointsMatcher)
+            with(authorizationServerConfigurer) {
+                oidc {}
             }
-            // Redirect to the login page when not authenticated from the authorization endpoint
-            .exceptionHandling { exceptions ->
-                exceptions
-                    .defaultAuthenticationEntryPointFor(
-                        LoginUrlAuthenticationEntryPoint("/login"),
-                        MediaTypeRequestMatcher(MediaType.TEXT_HTML),
-                    )
+            authorizeHttpRequests {
+                authorize(access = authenticated)
             }
+            exceptionHandling {
+                defaultAuthenticationEntryPointFor(
+                    LoginUrlAuthenticationEntryPoint("/login"),
+                    MediaTypeRequestMatcher(MediaType.TEXT_HTML),
+                )
+            }
+        }
 
         return http.build()
     }
@@ -72,16 +73,17 @@ class SecurityConfig {
         http: HttpSecurity,
         @Value($$"${oauth.post-logout-redirect-uri}") postLogoutRedirectUri: String?,
     ): SecurityFilterChain {
-        http
-            .cors {} // required for Swagger on localhost
-            .authorizeHttpRequests { authorize ->
-                authorize
-                    .requestMatchers(EndpointRequest.to(HealthEndpoint::class.java))
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated()
-            }.logout { logout -> logout.logoutSuccessUrl(postLogoutRedirectUri) }
-            .formLogin {}
+        http {
+            cors {}
+            authorizeHttpRequests {
+                authorize(EndpointRequest.to(HealthEndpoint::class.java), permitAll)
+                authorize(access = authenticated)
+            }
+            logout {
+                logoutSuccessUrl = postLogoutRedirectUri
+            }
+            formLogin {}
+        }
 
         return http.build()
     }
