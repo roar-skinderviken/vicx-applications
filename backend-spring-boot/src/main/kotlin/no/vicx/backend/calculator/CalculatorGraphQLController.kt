@@ -15,6 +15,7 @@ import org.springframework.stereotype.Controller
 class CalculatorGraphQLController(
     private val calculatorService: CalculatorService,
 ) {
+    @Suppress("unused") // Spring GraphQL kaller metoden via skjemamappingen.
     @QueryMapping
     fun getAllCalculations(
         @Argument page: Int,
@@ -29,6 +30,7 @@ class CalculatorGraphQLController(
                 )
             }
 
+    @Suppress("unused")
     @MutationMapping
     fun createCalculation(
         @Argument firstValue: Long,
@@ -49,12 +51,14 @@ class CalculatorGraphQLController(
         )
     }
 
+    @Suppress("unused", "SameReturnValue")
     @MutationMapping
     @PreAuthorize("hasAnyRole('USER', 'GITHUB_USER') and @calculatorSecurityService.isAllowedToDelete(#ids, authentication)")
     fun deleteCalculations(
         @Argument ids: List<Long>,
     ): Boolean {
         calculatorService.deleteByIds(ids)
+        // GraphQL bruker true som kvittering og rapporterer feil i errors-feltet.
         return true
     }
 }

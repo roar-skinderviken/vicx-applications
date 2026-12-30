@@ -11,6 +11,8 @@ import no.vicx.database.calculator.CalculatorRepository
 import org.springframework.security.core.Authentication
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 
+// Tjenesten kalles direkte med et mocket repository, uten Spring-transaksjon eller database-I/O.
+@Suppress("BlockingMethodInNonBlockingContext")
 class CalculatorSecurityServiceTest :
     StringSpec({
         val calculatorRepository: CalculatorRepository = mockk()

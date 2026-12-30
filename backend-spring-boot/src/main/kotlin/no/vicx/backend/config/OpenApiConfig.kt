@@ -25,8 +25,8 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme
         OAuthFlows(
             authorizationCode =
                 OAuthFlow(
-                    authorizationUrl = "\${springdoc.oAuthFlow.authorizationUrl}",
-                    tokenUrl = "\${springdoc.oAuthFlow.tokenUrl}",
+                    authorizationUrl = $$"${springdoc.oAuthFlow.authorizationUrl}",
+                    tokenUrl = $$"${springdoc.oAuthFlow.tokenUrl}",
                     scopes = [OAuthScope(name = "openid", description = "openid scope")],
                 ),
         ),

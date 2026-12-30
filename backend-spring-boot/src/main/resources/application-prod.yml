@@ -31,4 +31,7 @@ management:
       show-details: never
 
 server:
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework

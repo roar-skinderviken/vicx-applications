@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.body
 import org.springframework.web.util.UriComponentsBuilder
 
 @Service
@@ -44,7 +45,7 @@ class RecaptchaService(
                 .post()
                 .uri(uri)
                 .retrieve()
-                .body(RecaptchaResponseVm::class.java)
+                .body<RecaptchaResponseVm>()
 
         return recaptchaResponseVm?.success ?: false
     }

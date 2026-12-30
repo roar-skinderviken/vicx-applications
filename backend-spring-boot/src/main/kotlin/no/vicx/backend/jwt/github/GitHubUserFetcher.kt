@@ -8,6 +8,7 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.toEntity
 
 @Service
 class GitHubUserFetcher(
@@ -26,7 +27,7 @@ class GitHubUserFetcher(
                     .get()
                     .header(HttpHeaders.AUTHORIZATION, "${BEARER_PREFIX}$token")
                     .retrieve()
-                    .toEntity(GitHubUserVm::class.java)
+                    .toEntity<GitHubUserVm>()
             }.getOrElse { thrown ->
                 if (thrown is HttpClientErrorException) throw thrown
                 throw IllegalStateException("Failed to fetch user: ${thrown.message}", thrown)
@@ -47,6 +48,7 @@ class GitHubUserFetcher(
         )
     }
 
+    @Suppress("UastIncorrectHttpHeaderInspection")
     companion object {
         const val GITHUB_USER_URL = "https://api.github.com/user"
         const val SCOPES_HEADER = "X-OAuth-Scopes"

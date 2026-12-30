@@ -73,8 +73,9 @@ class EsportClientSpringBootTest(
                     .verifyComplete()
             }
     }) {
-    companion object {
-        private fun createClientResponse(body: String) =
+    private companion object {
+        @Suppress("SameReturnValue")
+        fun createClientResponse(body: String) =
             ClientResponse
                 .create(HttpStatus.OK)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)

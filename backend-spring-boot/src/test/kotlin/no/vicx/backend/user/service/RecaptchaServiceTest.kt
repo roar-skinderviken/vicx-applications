@@ -35,7 +35,7 @@ class RecaptchaServiceTest(
             mockServer
                 .expect(requestTo(expectedUrl))
                 .andRespond(
-                    withSuccess(validResponseBody, MediaType.APPLICATION_JSON),
+                    withSuccess(VALID_RESPONSE_BODY, MediaType.APPLICATION_JSON),
                 )
 
             When("calling verifyToken") {
@@ -51,7 +51,7 @@ class RecaptchaServiceTest(
             mockServer
                 .expect(requestTo(expectedUrl))
                 .andRespond(
-                    withSuccess(errorResponseBody, MediaType.APPLICATION_JSON),
+                    withSuccess(ERROR_RESPONSE_BODY, MediaType.APPLICATION_JSON),
                 )
 
             When("calling verifyToken") {
@@ -85,10 +85,10 @@ class RecaptchaServiceTest(
             }
         }
     }) {
-    companion object {
-        private const val TOKEN_IN_TEST = "~token~"
+    private companion object {
+        const val TOKEN_IN_TEST = "~token~"
 
-        private val validResponseBody =
+        const val VALID_RESPONSE_BODY =
             """
             {
                 "success": true,
@@ -98,7 +98,7 @@ class RecaptchaServiceTest(
             }
             """.trimIndent()
 
-        private val errorResponseBody =
+        const val ERROR_RESPONSE_BODY =
             """
             {
                 "success": false,

@@ -1,8 +1,7 @@
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 plugins {
-    id("vicx-library")
-    java
+    id("vicx-spring-boot")
     alias(libs.plugins.freefair.lombok)
 }
 

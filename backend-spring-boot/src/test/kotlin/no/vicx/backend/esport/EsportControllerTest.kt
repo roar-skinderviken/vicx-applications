@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.ServerHttpSecurity
 import org.springframework.security.web.server.SecurityWebFilterChain
 import org.springframework.test.web.reactive.server.WebTestClient
+import org.springframework.test.web.reactive.server.expectBody
 import reactor.core.publisher.Mono
 import java.time.Year
 
@@ -37,7 +38,7 @@ class EsportControllerTest(
                 .exchange()
                 .expectStatus()
                 .isOk()
-                .expectBody(EsportVm::class.java)
+                .expectBody<EsportVm>()
                 .isEqualTo(expectedResult)
         }
     }) {

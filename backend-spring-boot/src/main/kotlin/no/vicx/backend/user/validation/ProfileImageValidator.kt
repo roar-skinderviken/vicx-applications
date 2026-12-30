@@ -47,13 +47,14 @@ class ProfileImageValidator : ConstraintValidator<ProfileImage, MultipartFile?> 
         return true
     }
 
-    companion object {
-        private val TIKA = Tika()
+    private companion object {
+        val TIKA = Tika()
 
-        private val ALLOWED_FILETYPES =
+        val ALLOWED_FILETYPES =
             setOf(MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE)
 
-        private fun setValidationError(
+        @Suppress("SameReturnValue")
+        fun setValidationError(
             message: String,
             context: ConstraintValidatorContext,
         ): Boolean {

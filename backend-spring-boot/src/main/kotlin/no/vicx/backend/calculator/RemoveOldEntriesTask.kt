@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component
 class RemoveOldEntriesTask(
     private val calculatorService: CalculatorService,
 ) {
-    @Scheduled(fixedRateString = "\${app.calculator.rate}")
+    @Scheduled(fixedRateString = $$"${app.calculator.rate}")
     fun removeOldCalculatorEntries() {
         log.info("Removing old calculator entries")
         calculatorService.deleteOldAnonymousCalculations()

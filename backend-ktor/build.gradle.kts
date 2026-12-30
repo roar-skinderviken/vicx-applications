@@ -1,7 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
-    id("vicx-library")
+    id("vicx-kotlin")
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
 }
@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.tika.core)
     implementation(libs.cohort.ktor)
 
+    testImplementation(libs.bundles.kotlin.test)
     testImplementation(libs.ktor.server.test.host)
     implementation(libs.embedded.postgres) // TODO
 }

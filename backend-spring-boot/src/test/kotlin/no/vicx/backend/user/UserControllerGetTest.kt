@@ -11,6 +11,7 @@ import no.vicx.backend.user.vm.UserVm
 import no.vicx.backend.user.vm.UserVm.Companion.fromVicxUser
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.http.HttpHeaders
+import org.springframework.test.web.reactive.server.expectBody
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -85,7 +86,7 @@ class UserControllerGetTest(
                     .exchange()
                     .expectStatus()
                     .isOk()
-                    .expectBody(UserVm::class.java)
+                    .expectBody<UserVm>()
                     .isEqualTo(fromVicxUser(validUser))
             }
         }

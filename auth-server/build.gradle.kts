@@ -1,8 +1,11 @@
 plugins {
-    id("vicx-library")
+    id("vicx-spring-boot")
+    id("vicx-kotlin")
+    kotlin("plugin.spring")
 }
 
 dependencies {
+    implementation(libs.jackson.module.kotlin)
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-authorization-server")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -18,6 +21,8 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     // test
+    testImplementation(libs.bundles.spring.kotlin.test)
+    testImplementation(libs.bundles.kotlin.test)
     testImplementation("org.htmlunit:htmlunit")
     testImplementation("org.springframework.boot:spring-boot-starter-test") {
         exclude(module = "mockito-core")

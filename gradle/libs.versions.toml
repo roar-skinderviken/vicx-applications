@@ -5,7 +5,6 @@ springdoc-openapi-version = "3.3.1"
 spring-boot-version = "4.2.1"
 spring-dependency-management-version = "1.1.7"
 git-properties-version = "4.0.2"
-jackson-module-kotlin-version = "3.3.1"
 freefair-lombok-version = "9.8.3"
 ktlint-plugin-version = "15.0.1"
 ktlint-version = "2.0.0"
@@ -37,17 +36,15 @@ caffeine-version = "3.3.1"
 cohort-ktor-version = "2.10.0"
 
 # Logging
-logback-access-spring-boot-starter-version = "5.2.0"
 logstash-logback-encoder-version = "9.0"
 
 [libraries]
 mockito = { module = "org.mockito:mockito-core", version.ref = "mockito-version" }
 tika-core = { module = "org.apache.tika:tika-core", version.ref = "tika-core-version" }
 springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi-version" }
-jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson-module-kotlin-version" }
+jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 
 # logging
-logback-access-spring-boot-starter = { module = "dev.akkinoc.spring.boot:logback-access-spring-boot-starter", version.ref = "logback-access-spring-boot-starter-version" }
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback-encoder-version" }
 
 # test
@@ -106,6 +103,10 @@ springframework-boot = { module = "org.springframework.boot:spring-boot-gradle-p
 spring-dependency-management = { module = "io.spring.gradle:dependency-management-plugin", version.ref = "spring-dependency-management-version" }
 kotlin-plugin-spring = { module = "org.jetbrains.kotlin.plugin.spring:org.jetbrains.kotlin.plugin.spring.gradle.plugin", version.ref = "kotlin-version" }
 ktlint-gradle-plugin = {module="org.jlleitschuh.gradle.ktlint:org.jlleitschuh.gradle.ktlint.gradle.plugin", version.ref="ktlint-plugin-version"}
+
+[bundles]
+kotlin-test = ["kotest-runner-junit5", "kotest-assertions-core", "kotest-assertions-table", "mockk"]
+spring-kotlin-test = ["kotest-extensions-spring", "springmockk"]
 
 [plugins]
 # These are now added by the convention plugin

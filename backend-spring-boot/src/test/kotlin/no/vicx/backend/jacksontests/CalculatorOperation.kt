@@ -10,6 +10,7 @@ sealed class CalculatorOperation {
         val something: MySecondLevelType,
     ) : CalculatorOperation()
 
+    @Suppress("unused")
     data class Subtract(
         override val firstValue: Long,
         override val secondValue: Long,
@@ -20,6 +21,7 @@ sealed class CalculatorOperation {
             val message: String,
         ) : MySecondLevelType
 
+        @Suppress("unused")
         data class Bar(
             val errorCount: Long,
         ) : MySecondLevelType

@@ -42,8 +42,9 @@ class RecaptchaThenUniqueUsernameValidator(
         return true
     }
 
-    companion object {
-        private fun setValidationError(
+    private companion object {
+        @Suppress("SameReturnValue")
+        fun setValidationError(
             nodeName: String,
             message: String,
             context: ConstraintValidatorContext,

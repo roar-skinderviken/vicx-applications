@@ -122,12 +122,12 @@ class CalculatorGraphQLControllerSpringBootTest(
                     }
                 }
 
-        val VALID_DELETE_BODY_IN_TEST: String =
+        const val VALID_DELETE_BODY_IN_TEST: String =
             """
             {"query": "mutation { deleteCalculations(ids: [1, 2, 3]) }"}
             """.trimIndent()
 
-        val VALID_CREATE_BODY_IN_TEST: String =
+        const val VALID_CREATE_BODY_IN_TEST: String =
             """
             {"query": "mutation { createCalculation(firstValue: 1, secondValue: 2, operation: PLUS) {id firstValue secondValue operation result username createdAt} }"}
             """.trimIndent()

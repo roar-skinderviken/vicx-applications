@@ -29,15 +29,15 @@ class GitHubUserFetcherTest(
         Given("fetchUser, mockServer with success response") {
             mockServer
                 .expect(requestTo(GitHubUserFetcher.GITHUB_USER_URL))
-                .andRespond(createResponseCreator(successBody, true))
+                .andRespond(createResponseCreator(SUCCESS_BODY, true))
 
             When("calling fetchUser") {
-                val gitHubUserResponseVm = sut.fetchUser("~valid-token~")
+                (val user, val grantedScopes) = sut.fetchUser("~valid-token~")
 
                 Then("the response should be as expected") {
-                    gitHubUserResponseVm.grantedScopes shouldBe "repo, user"
+                    grantedScopes shouldBe "repo, user"
 
-                    assertSoftly(gitHubUserResponseVm.user) {
+                    assertSoftly(user) {
                         id shouldBe "12345"
                         login shouldBe "john-doe"
                         name shouldBe "John Doe"
@@ -88,14 +88,12 @@ class GitHubUserFetcherTest(
                 Row4("Empty JSON object response", "{}", true, "User is empty"),
                 // Funker ikke med SB 4 Row4("JSON object with null field", "{\"id\": null}", true, "User is empty"),
                 Row4("Empty response string", "", true, "User is null"),
-                Row4("Valid body without scopes header", successBody, false, "No scopes header found"),
+                Row4("Valid body without scopes header", SUCCESS_BODY, false, "No scopes header found"),
             ) { description, responseBody, addScopesHeader, expectedErrorMessage ->
                 When("calling fetchUser: $description") {
-                    mockServer
-                        .expect(requestTo(GitHubUserFetcher.GITHUB_USER_URL))
-                        .andRespond(
-                            createResponseCreator(responseBody, addScopesHeader),
-                        )
+                    mockServer.expect(requestTo(GitHubUserFetcher.GITHUB_USER_URL)).andRespond(
+                        createResponseCreator(responseBody, addScopesHeader),
+                    )
 
                     val thrown =
                         shouldThrow<IllegalStateException> {
@@ -109,8 +107,8 @@ class GitHubUserFetcherTest(
             }
         }
     }) {
-    companion object {
-        private val successBody =
+    private companion object {
+        const val SUCCESS_BODY =
             """
             {
                 "id": "12345",
@@ -121,7 +119,7 @@ class GitHubUserFetcherTest(
             }
             """.trimIndent()
 
-        private fun createResponseCreator(
+        fun createResponseCreator(
             body: String,
             addScopesHeader: Boolean,
         ): ResponseCreator =

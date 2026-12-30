@@ -1,6 +1,5 @@
 plugins {
-    id("vicx-library")
-    java
+    id("vicx-spring-boot")
 }
 
 java {

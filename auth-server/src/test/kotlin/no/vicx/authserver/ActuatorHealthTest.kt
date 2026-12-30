@@ -1,45 +1,44 @@
 package no.vicx.authserver
 
-import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.data.Row1
 import io.kotest.data.forAll
-import io.kotest.matchers.shouldBe
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalManagementPort
-import org.springframework.http.HttpStatus
+import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.test.web.servlet.client.expectBody
 import org.springframework.web.util.UriComponentsBuilder
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class ActuatorHealthTest(
     @LocalManagementPort managementPort: Int,
-    restTemplate: TestRestTemplate,
+    restTestClient: RestTestClient,
 ) : BehaviorSpec({
 
-        Given("an actuator") {
+        Given("Actuator er aktivert") {
 
             forAll(
                 Row1("liveness"),
                 Row1("readiness"),
             ) { probeName ->
 
-                When("calling getForEntity: $probeName") {
+                When("helseendepunktet $probeName kalles") {
                     val uri =
                         UriComponentsBuilder
                             .fromUriString("http://localhost:{port}/actuator/health/{probeName}")
                             .buildAndExpand(managementPort, probeName)
                             .toUri()
 
-                    val response = restTemplate.getForEntity(uri, String::class.java)
+                    val response = restTestClient.get().uri(uri).exchange()
 
-                    Then("Health endpoint probes should return OK") {
-                        assertSoftly(response) {
-                            statusCode shouldBe HttpStatus.OK
-                            body shouldBe "{\"status\":\"UP\"}"
-                        }
+                    Then("svaret har HTTP 200 og status UP") {
+                        response
+                            .expectStatus()
+                            .isOk
+                            .expectBody<String>()
+                            .isEqualTo("{\"status\":\"UP\"}")
                     }
                 }
             }

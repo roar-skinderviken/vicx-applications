@@ -10,6 +10,7 @@ import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.graphql.test.tester.GraphQlTester
+import org.springframework.graphql.test.tester.entity
 import java.time.LocalDateTime
 
 @GraphQlTest(value = [CalculatorGraphQLController::class])
@@ -32,7 +33,7 @@ class CalculatorGraphQLControllerTest(
                     .document(QUERY_STRING)
                     .execute()
                     .path("data.getAllCalculations")
-                    .entity(PaginatedCalculations::class.java)
+                    .entity<PaginatedCalculations>()
                     .isEqualTo(expected)
             }
         }

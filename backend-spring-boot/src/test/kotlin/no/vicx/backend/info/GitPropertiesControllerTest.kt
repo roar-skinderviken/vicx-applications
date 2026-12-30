@@ -21,7 +21,7 @@ import java.util.Properties
 @Import(SecurityConfig::class)
 class GitPropertiesControllerTest(
     mockMvc: MockMvc,
-    @MockkBean private val opaqueTokenIntrospector: OpaqueTokenIntrospector,
+    @Suppress("UNUSED_PARAMETER") @MockkBean val opaqueTokenIntrospector: OpaqueTokenIntrospector,
 ) : StringSpec({
 
         "when calling GET /gitproperties then expect result" {

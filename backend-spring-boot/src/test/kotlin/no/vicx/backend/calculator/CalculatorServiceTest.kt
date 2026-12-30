@@ -21,6 +21,8 @@ import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 
+// Tjenesten kalles direkte med et mocket repository, uten Spring-transaksjon eller database-I/O.
+@Suppress("BlockingMethodInNonBlockingContext")
 class CalculatorServiceTest :
     BehaviorSpec({
         Context("CalculatorService with mocked CalculatorRepository") {
