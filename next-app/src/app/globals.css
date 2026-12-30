@@ -1,6 +1,26 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@source "../../.flowbite-react/class-list.json";
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+}
+
+@theme {
+    --animate-fadeInDown: fadeInDown 0.8s ease-in-out;
+    --animate-fadeInUp: fadeInUp 0.8s ease-in-out;
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
 
 html {
     overflow-y: scroll;
@@ -26,15 +46,15 @@ html {
 /* portfolio page */
 
 .project {
-    @apply p-4 bg-white rounded-lg shadow-md w-full
+    @apply p-4 bg-white rounded-lg shadow-md w-full;
 }
 
 .project h2 {
-    @apply text-xl font-semibold mb-2
+    @apply text-xl font-semibold mb-2;
 }
 
 .project ul {
-    @apply list-disc list-inside mb-4
+    @apply list-disc list-inside mb-4;
 }
 
 .project img {
@@ -126,5 +146,5 @@ html {
 /* Counter Strike */
 
 .cs-side-button {
-    @apply text-white py-2 px-4 rounded disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap
+    @apply text-white py-2 px-4 rounded-sm disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap;
 }

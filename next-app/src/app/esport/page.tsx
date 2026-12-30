@@ -25,14 +25,14 @@ const getMatches = async () => {
 
 const displayMatches = (matches: MatchEntry[]) =>
     matches.map(match =>
-        <div key={match.id} className="border p-4 mb-4 rounded-lg shadow-lg bg-white">
+        <div key={match.id} className="border border-gray-200 p-4 mb-4 rounded-lg shadow-lg bg-white">
             <h2 className="text-xl font-bold mb-2">{match.name}</h2>
             <p className="text-lg">
-                <span className="text-blue-600 px-1 rounded">Date:</span>
+                <span className="text-blue-600 px-1 rounded-sm">Date:</span>
                 {new Date(match.begin_at).toLocaleDateString()}
             </p>
             <p className="text-lg">
-                <span className="text-blue-600 px-1 rounded">Status:</span>
+                <span className="text-blue-600 px-1 rounded-sm">Status:</span>
                 {match.status}
             </p>
         </div>)

@@ -1,7 +1,7 @@
 "use client"
 
 import React, {useEffect, useState} from "react"
-import {Card, Dropdown, Spinner} from "flowbite-react"
+import {Card, Dropdown, DropdownItem, Spinner} from "flowbite-react"
 import Image from "next/image"
 import UpdateNameForm from "@/app/user/dashboard/components/UpdateNameForm"
 import UpdateEmailAddressForm from "@/app/user/dashboard/components/UpdateEmailAddressForm"
@@ -111,20 +111,18 @@ const ProfileCard = ({nonVicxUserInfo}: {
                                 arrowIcon={false}
                                 size="xs"
                                 placement="right-start"
-                                label={<FaPencilAlt
-                                    title="Profile image options"
-                                    size={16}
-                                />}
+                                aria-label="Profile image options"
+                                label={<FaPencilAlt aria-hidden="true" size={16}/>}
                                 theme={{floating: {target: "w-8 h-8 rounded-full"}}}
                             >
-                                <Dropdown.Item
+                                <DropdownItem
                                     onClick={() => handleEditToggle("image")}
-                                    className="text-nowrap">Upload new image</Dropdown.Item>
+                                    className="text-nowrap">Upload new image</DropdownItem>
 
                                 {userInfo.image && (
-                                    <Dropdown.Item
+                                    <DropdownItem
                                         onClick={deleteCurrentProfileImage}
-                                        className="text-nowrap">Delete image</Dropdown.Item>)}
+                                        className="text-nowrap">Delete image</DropdownItem>)}
                             </Dropdown>
                         </div>}
                     </div>}

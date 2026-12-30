@@ -1,6 +1,6 @@
 "use client"
 
-import {Label, TextInput} from "flowbite-react"
+import {HelperText, Label, TextInput} from "flowbite-react"
 import {useFormContext} from "react-hook-form"
 import {HiCheck, HiExclamationCircle} from "react-icons/hi"
 
@@ -26,28 +26,23 @@ const ValidatedTextInput = ({name, label, type = "text", errorMessage}: {
     } = useFormContext()
     const value = watch(name)
 
-    let helperText
-
-    if (errorMessage) {
-        helperText = <span className="font-medium text-left block">{errorMessage}</span>
-    } else if (errors[name]) {
-        const yupValidationErrorMessage = (errors[name] as { message?: string }).message
-        helperText = <span className="font-medium text-left block">{yupValidationErrorMessage}</span>
-    }
+    const fieldError = errors[name]?.message
+    const helperText = errorMessage || (typeof fieldError === "string" ? fieldError : undefined)
+    const helperTextId = `${name}-error`
+    const color = helperText || errors[name] ? "failure" : "success"
 
     return (
         <div className="flex flex-col">
             {label && <Label
                 htmlFor={name}
-                className={`mb-1 text-left ${errors[name] ? "text-red-500" : "text-gray-700"}`}
-                color={errors[name] ? "failure" : "success"}
-                value={label}
-            />}
+                className={`mb-1 text-left ${color === "failure" ? "text-red-500" : "text-gray-700"}`}
+                color={color}
+            >{label}</Label>}
             <TextInput
                 id={name}
                 data-testid={`${name}-input`}
                 {...register(name)}
-                color={errors[name] ? "failure" : "success"}
+                color={color}
                 rightIcon={
                     helperText
                         ? HiExclamationCircle
@@ -55,8 +50,12 @@ const ValidatedTextInput = ({name, label, type = "text", errorMessage}: {
                 }
                 type={type}
                 sizing="md"
-                helperText={helperText}
+                aria-describedby={helperText ? helperTextId : undefined}
+                aria-invalid={color === "failure"}
             />
+            {helperText && <HelperText id={helperTextId} color="failure" className="font-medium text-left">
+                {helperText}
+            </HelperText>}
         </div>
     )
 }

@@ -1,4 +1,4 @@
-import {Avatar, Dropdown} from "flowbite-react"
+import {Avatar, Dropdown, DropdownDivider, DropdownHeader, DropdownItem} from "flowbite-react"
 import {signOut} from "next-auth/react"
 
 import fallbackProfileImage from "@/assets/images/profile.png"
@@ -17,15 +17,15 @@ const SignedInMenu = ({user}: { user: SessionUser }) => {
                 alt="User settings"
                 img={image || fallbackProfileImage.src}
                 rounded/>}>
-        <Dropdown.Header>
+        <DropdownHeader>
             <span className="block text-sm">{name}</span>
             {email && <span className="block truncate text-sm font-medium">{email}</span>}
-        </Dropdown.Header>
-        <Link href={"/user/dashboard"}><Dropdown.Item>Dashboard</Dropdown.Item></Link>
-        <Dropdown.Divider/>
-        <Dropdown.Item onClick={
+        </DropdownHeader>
+        <DropdownItem as={Link} href="/user/dashboard">Dashboard</DropdownItem>
+        <DropdownDivider/>
+        <DropdownItem onClick={
             async () => await signOut(signOutOptions)
-        }>Sign out</Dropdown.Item>
+        }>Sign out</DropdownItem>
     </Dropdown>
 }
 
