@@ -206,7 +206,7 @@ const CalculatorFormAndResult = () => {
             </div>
 
             {result && (
-                <div className="mt-6 p-6 bg-gray-50 border rounded-lg shadow-sm">
+                <div className="mt-6 p-6 bg-gray-50 border border-gray-200 rounded-lg shadow-xs">
                     <h2 className="text-xl font-semibold text-gray-800 text-center flex items-center justify-center gap-2">
                         <span className="text-green-500">✓</span>
                         Calculation Result

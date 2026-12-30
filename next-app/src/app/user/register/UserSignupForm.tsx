@@ -7,7 +7,7 @@ import {yupResolver} from "@hookform/resolvers/yup"
 import {InferType} from "yup"
 import ValidatedTextInput from "@/components/ValidatedTextInput"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
-import {FileInput, Label} from "flowbite-react"
+import {FileInput, HelperText, Label} from "flowbite-react"
 
 // @ts-expect-error by some reason
 import ReCAPTCHA from "react-google-recaptcha"
@@ -105,7 +105,7 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
     }
 
     if (result) {
-        return <div className="mt-6 p-6 bg-gray-50 border rounded-lg shadow-sm">
+        return <div className="mt-6 p-6 bg-gray-50 border border-gray-200 rounded-lg shadow-xs">
             <h2 className="text-xl font-semibold text-gray-800 text-center flex items-center justify-center gap-2">
                 <span className="text-green-500">✓</span>
                 {result}
@@ -116,7 +116,7 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
             <div className="mt-4 text-center">
                 <button
                     onClick={async () => await signIn(DEFAULT_OAUTH_CLIENT_ID, signInOptions)}
-                    className="px-4 py-2 bg-green-500 text-white font-semibold rounded-lg shadow hover:bg-green-600"
+                    className="px-4 py-2 bg-green-500 text-white font-semibold rounded-lg shadow-sm hover:bg-green-600"
                 >
                     Log In
                 </button>
@@ -155,20 +155,20 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
                                     errors.image ? "text-red-500" : "text-gray-700"
                                 }`}
                                 color={errors.image ? "failure" : "success"}
-                                value="Profile Image"
-                            />
+                            >Profile Image</Label>
 
                             <FileInput
                                 id="image"
                                 {...register("image")}
                                 sizing="md"
-                                helperText={
-                                    errors.image && (
-                                        <span className="font-medium text-left block">
-                                        {(errors.image as { message?: string }).message}
-                                </span>)
-                                }
+                                aria-describedby={errors.image?.message ? "signup-image-error" : undefined}
+                                aria-invalid={!!errors.image}
                             />
+                            {errors.image?.message && (
+                                <HelperText id="signup-image-error" color="failure" className="font-medium text-left">
+                                    {errors.image.message}
+                                </HelperText>
+                            )}
                         </div>
 
                         <div className="flex flex-col items-center">

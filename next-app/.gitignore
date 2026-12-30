@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# Flowbite React
+/.flowbite-react/class-list.json
+/.flowbite-react/init.tsx
+/.flowbite-react/pid
+
 # production
 /build
 

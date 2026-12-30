@@ -3,7 +3,7 @@
 import {useRef, useState} from "react"
 import Image from "next/image"
 import Link from "next/link"
-import {Tabs, TabsRef} from "flowbite-react"
+import {TabItem, Tabs, type TabsRef} from "flowbite-react"
 import {CsMapEntry, MapSide, SideAndSmokePlaces, SmokePlace} from "@/app/cs/mapEntries"
 
 const CS_PAGE_URL = "/cs#maps"
@@ -37,7 +37,7 @@ const SelectSmokePlace = ({selectedMap}: { selectedMap: CsMapEntry }) => {
                 </button>
 
                 <Link href={CS_PAGE_URL}
-                      className="bg-gray-200 text-gray-700 py-2 px-4 rounded shadow hover:bg-gray-300 hover:shadow-md whitespace-nowrap">
+                      className="bg-gray-200 text-gray-700 py-2 px-4 rounded-sm shadow-sm hover:bg-gray-300 hover:shadow-md whitespace-nowrap">
                     Back to Map Selector
                 </Link>
             </div>
@@ -54,7 +54,7 @@ const SelectSmokePlace = ({selectedMap}: { selectedMap: CsMapEntry }) => {
                         variant="fullWidth"
                         className="w-full">
                         {sideAndSmokePlaces.places.map(({name, image}, index) => (
-                            <Tabs.Item
+                            <TabItem
                                 key={index}
                                 className="flex justify-center items-center"
                                 title={name}>
@@ -63,7 +63,7 @@ const SelectSmokePlace = ({selectedMap}: { selectedMap: CsMapEntry }) => {
                                     alt={name}
                                     className="object-contain w-full"
                                 />
-                            </Tabs.Item>
+                            </TabItem>
                         ))}
                     </Tabs>
                 </div>

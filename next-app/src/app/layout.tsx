@@ -24,7 +24,7 @@ const RootLayout = async ({children}: { children: ReactNode }) => {
             <div className="container mx-auto flex justify-between items-center">
                 <p className="text-left">VICX &copy; All rights reserved.</p>
 
-                <div className="flex-grow flex justify-center">
+                <div className="grow flex justify-center">
                     <div className="flex space-x-4">
                         <a href="#" className="hover:text-yellow-400">
                             <FontAwesomeIcon icon={faLinkedinIn} className="fa-fw"/>

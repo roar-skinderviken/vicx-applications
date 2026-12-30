@@ -16,6 +16,8 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+Tailwind CSS v4 is configured in `src/app/globals.css`. The Flowbite React Next.js plugin generates `.flowbite-react/class-list.json` during development and builds so Tailwind includes styles for the Flowbite components the app imports. Commit changes to `.flowbite-react/config.json`, not the generated files.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.

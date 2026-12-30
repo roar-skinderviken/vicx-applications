@@ -1,6 +1,6 @@
 "use client"
 
-import {Checkbox, Label, Table} from "flowbite-react"
+import {Checkbox, Label, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow} from "flowbite-react"
 import {CalculationResult} from "@/app/tomcat/CalculatorFormAndResult"
 import {ChangeEvent, useEffect, useState} from "react"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
@@ -77,7 +77,7 @@ const PreviousCalculations = (
     return (
         <div className="mt-8">
             <div className="relative flex flex-col md:flex-row items-center md:justify-center mb-3">
-                <h3 className="text-md font-semibold text-gray-700 mb-2 md:mb-0">
+                <h3 className="text-base font-semibold text-gray-700 mb-2 md:mb-0">
                     Previous results on this server
                 </h3>
 
@@ -98,32 +98,36 @@ const PreviousCalculations = (
 
             <div className="overflow-x-auto">
                 <Table hoverable>
-                    <Table.Head>
-                        {username && (
-                            <Table.HeadCell className="p-4 flex items-center space-x-2">
-                                <Checkbox
-                                    id="selectAll"
-                                    checked={isAllSelected}
-                                    disabled={!calculations.some(it => it.username === username)}
-                                    onChange={handleSelectAllChange}
-                                />
-                                <Label
-                                    htmlFor="selectAll"
-                                    className="text-sm text-gray-500 dark:text-gray-400 hidden sm:inline"
-                                >Select all</Label>
-                            </Table.HeadCell>
-                        )}
-                        <Table.HeadCell>Calculation</Table.HeadCell>
-                        <Table.HeadCell>Username</Table.HeadCell>
-                        <Table.HeadCell>Date</Table.HeadCell>
-                    </Table.Head>
-                    <Table.Body className="divide-y">
+                    <TableHead>
+                        <TableRow>
+                            {username && (
+                                <TableHeadCell className="p-4">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="selectAll"
+                                            checked={isAllSelected}
+                                            disabled={!calculations.some(it => it.username === username)}
+                                            onChange={handleSelectAllChange}
+                                        />
+                                        <Label
+                                            htmlFor="selectAll"
+                                            className="text-sm text-gray-500 dark:text-gray-400 sr-only sm:not-sr-only"
+                                        >Select all</Label>
+                                    </div>
+                                </TableHeadCell>
+                            )}
+                            <TableHeadCell>Calculation</TableHeadCell>
+                            <TableHeadCell>Username</TableHeadCell>
+                            <TableHeadCell>Date</TableHeadCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody className="divide-y divide-gray-200 dark:divide-gray-700">
                         {calculations.map((currentCalculation, index) => (
-                            <Table.Row
+                            <TableRow
                                 key={index}
                                 className="bg-white dark:border-gray-700 dark:bg-gray-800">
                                 {username && (
-                                    <Table.Cell className="p-4">
+                                    <TableCell className="p-4">
                                         {username === currentCalculation.username &&
                                             <Checkbox
                                                 value={currentCalculation.id}
@@ -132,16 +136,16 @@ const PreviousCalculations = (
                                                 data-testid={`checkbox-${currentCalculation.id}`}
                                             />
                                         }
-                                    </Table.Cell>
+                                    </TableCell>
                                 )}
-                                <Table.Cell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
+                                <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
                                     {formatCalculation(currentCalculation)}
-                                </Table.Cell>
-                                <Table.Cell>{currentCalculation.username || "Anonymous"}</Table.Cell>
-                                <Table.Cell>{formatDate(currentCalculation.createdAt)}</Table.Cell>
-                            </Table.Row>
+                                </TableCell>
+                                <TableCell>{currentCalculation.username || "Anonymous"}</TableCell>
+                                <TableCell>{formatDate(currentCalculation.createdAt)}</TableCell>
+                            </TableRow>
                         ))}
-                    </Table.Body>
+                    </TableBody>
                 </Table>
             </div>
 

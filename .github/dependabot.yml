@@ -33,6 +33,9 @@ updates:
     ignore:
       - dependency-name: "flowbite-react"
       - dependency-name: "tailwindcss"
+      - dependency-name: "typescript"
+        versions:
+          - ">=7.0.0"
 
   - package-ecosystem: pip
     versioning-strategy: increase

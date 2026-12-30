@@ -6,7 +6,7 @@ import {MAX_IMAGE_FILE_SIZE, SUPPORTED_IMAGE_FORMATS} from "@/utils/yupSharedSch
 import {FormProvider, useForm, useWatch} from "react-hook-form"
 import {yupResolver} from "@hookform/resolvers/yup"
 import Image from "next/image"
-import {Button, Card, FileInput} from "flowbite-react"
+import {Button, Card, FileInput, HelperText} from "flowbite-react"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
 import * as yup from "yup"
 import {getSession} from "next-auth/react"
@@ -164,9 +164,15 @@ const UpdateProfileImageForm = ({onUploadSuccess, onCancel}: {
                             data-testid="image-update-file-input"
                             {...register("image")}
                             sizing="md"
-                            helperText={helperText && (
-                                <span className="font-medium text-left block">{helperText}</span>)}
+                            aria-label="Profile image"
+                            aria-describedby={helperText ? "profile-image-error" : undefined}
+                            aria-invalid={!!helperText}
                         />
+                        {helperText && (
+                            <HelperText id="profile-image-error" color="failure" className="font-medium text-left">
+                                {helperText}
+                            </HelperText>
+                        )}
                         <div className="flex justify-center w-full mt-4">
                             <div className="flex items-center gap-2">
                                 <ButtonWithSpinner

@@ -1,4 +1,6 @@
 import type { NextConfig } from "next"
+import { PHASE_TEST } from "next/constants"
+import withFlowbiteReact from "flowbite-react/plugin/nextjs"
 
 const nextConfig: NextConfig = {
     output: "standalone",
@@ -126,4 +128,14 @@ const nextConfig: NextConfig = {
     },
 }
 
-export default nextConfig
+export default withFlowbiteReact((phase) => {
+    if (phase === PHASE_TEST) {
+        return {
+            ...nextConfig,
+            // Flowbite Reacts CommonJS-pakke laster debounce, som bare leveres som ESM.
+            transpilePackages: [...(nextConfig.transpilePackages ?? []), "debounce"],
+        }
+    }
+
+    return nextConfig
+})

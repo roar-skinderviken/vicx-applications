@@ -1,7 +1,7 @@
 "use client"
 
 import {redirect, usePathname} from "next/navigation"
-import {Navbar} from "flowbite-react"
+import {Navbar, NavbarBrand, NavbarCollapse, NavbarLink, NavbarToggle} from "flowbite-react"
 import {SITE_PAGES} from "@/constants/sitePages"
 import SignedInMenu from "@/components/navbar/SignedInMenu"
 import {getSession, signIn, signOut} from "next-auth/react"
@@ -39,12 +39,12 @@ const VicxNavbar = () => {
 
     return (
         <Navbar fluid theme={navbarTheme}>
-            <Navbar.Brand href="/">
+            <NavbarBrand href="/">
                 <span className="self-center whitespace-nowrap text-2xl font-semibold text-white">VICX</span>
-            </Navbar.Brand>
+            </NavbarBrand>
             <div className="flex md:order-2 min-w-32 h-8">
                 <div className="flex items-center justify-end w-full">
-                    <div className="flex-shrink-0 me-4 md:me-0">
+                    <div className="shrink-0 me-4 md:me-0">
                         {user && (user.name
                                 ? <SignedInMenu user={user}/>
                                 : <div className="flex space-x-4">
@@ -61,19 +61,19 @@ const VicxNavbar = () => {
                                 </div>
                         )}
                     </div>
-                    <Navbar.Toggle/>
+                    <NavbarToggle/>
                 </div>
             </div>
-            <Navbar.Collapse>
-                <Navbar.Link href="/" active={pathname === "/"}>Home</Navbar.Link>
+            <NavbarCollapse>
+                <NavbarLink href="/" active={pathname === "/"}>Home</NavbarLink>
                 {SITE_PAGES.map(({title, href}, index) => (
-                    <Navbar.Link
+                    <NavbarLink
                         key={index}
                         href={href}
                         active={pathname.startsWith(href)}
-                    >{title}</Navbar.Link>
+                    >{title}</NavbarLink>
                 ))}
-            </Navbar.Collapse>
+            </NavbarCollapse>
         </Navbar>
     )
 }
