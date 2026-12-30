@@ -10,7 +10,7 @@ class CalculatorService(
     private val calculatorRepository: CalculatorRepository,
 ) {
     suspend fun getPagedCalculations(page: Int): PaginatedCalculations {
-        val (calculationsInPage, totalCount) =
+        val [calculationsInPage, totalCount] =
             calculatorRepository.findAllOrderDesc(page, DEFAULT_PAGE_SIZE)
 
         return PaginatedCalculations(

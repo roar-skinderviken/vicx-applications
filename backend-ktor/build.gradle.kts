@@ -64,6 +64,7 @@ tasks.named("processResources") {
 }
 
 tasks.register<Copy>("copyMigrations") {
+    description = "Copies database migration scripts from :database into the Ktor build resources."
     from(
         project(":database")
             .layout.projectDirectory

@@ -26,7 +26,7 @@ class UserImageRepositoryTest :
             }
 
             When("saving a valid user image") {
-                var userInTest =
+                val userInTest =
                     transaction {
                         VicxUserEntity
                             .new {
@@ -54,24 +54,25 @@ class UserImageRepositoryTest :
             }
 
             When("updating user image") {
-                var userIdInTest = 0L
                 val expectedImageData = getResourceAsByteArray("/$JPEG_RESOURCE_NAME")
 
-                transaction {
-                    userIdInTest =
-                        VicxUserEntity
-                            .new {
-                                username = userModelInTest.username
-                                name = userModelInTest.name
-                                email = userModelInTest.email
-                                password = userModelInTest.password
-                            }.id.value
+                val userIdInTest =
+                    transaction {
+                        val userId =
+                            VicxUserEntity
+                                .new {
+                                    username = userModelInTest.username
+                                    name = userModelInTest.name
+                                    email = userModelInTest.email
+                                    password = userModelInTest.password
+                                }.id.value
 
-                    UserImageEntity.new(userIdInTest) {
-                        this.contentType = userImageModelInTest.contentType
-                        this.imageData = userImageModelInTest.imageData
+                        UserImageEntity.new(userId) {
+                            this.contentType = userImageModelInTest.contentType
+                            this.imageData = userImageModelInTest.imageData
+                        }
+                        userId
                     }
-                }
 
                 sut.updateUserImage(
                     userImageModelInTest.copy(
@@ -95,23 +96,23 @@ class UserImageRepositoryTest :
             }
 
             When("deleting user image") {
-                var userIdInTest = 0L
+                val userIdInTest =
+                    transaction {
+                        val userId =
+                            VicxUserEntity
+                                .new {
+                                    username = userModelInTest.username
+                                    name = userModelInTest.name
+                                    email = userModelInTest.email
+                                    password = userModelInTest.password
+                                }.id.value
 
-                transaction {
-                    userIdInTest =
-                        VicxUserEntity
-                            .new {
-                                username = userModelInTest.username
-                                name = userModelInTest.name
-                                email = userModelInTest.email
-                                password = userModelInTest.password
-                            }.id.value
-
-                    UserImageEntity.new(userIdInTest) {
-                        this.contentType = userImageModelInTest.contentType
-                        this.imageData = userImageModelInTest.imageData
+                        UserImageEntity.new(userId) {
+                            this.contentType = userImageModelInTest.contentType
+                            this.imageData = userImageModelInTest.imageData
+                        }
+                        userId
                     }
-                }
 
                 sut.deleteById(userIdInTest)
 

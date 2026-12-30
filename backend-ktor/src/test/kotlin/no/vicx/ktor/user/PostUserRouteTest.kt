@@ -411,7 +411,7 @@ class PostUserRouteTest :
                 if (createUserVm.recaptchaToken.isNotEmpty()) append("recaptchaToken", createUserVm.recaptchaToken)
 
                 if (userImageInfo != null) {
-                    val (contentType, resourceName) = userImageInfo
+                    val [contentType, resourceName] = userImageInfo
 
                     append(
                         "image",

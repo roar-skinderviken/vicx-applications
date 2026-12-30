@@ -95,7 +95,7 @@ class CalculatorRepositoryTest :
                     }
                 }
 
-                val (calcEntries, totalCount) = sut.findAllOrderDesc(pageNumberInTest, expectedPageSize)
+                val [calcEntries, totalCount] = sut.findAllOrderDesc(pageNumberInTest, expectedPageSize)
 
                 Then("it should return the total count of $expectedTotalCount") {
                     totalCount shouldBe expectedTotalCount

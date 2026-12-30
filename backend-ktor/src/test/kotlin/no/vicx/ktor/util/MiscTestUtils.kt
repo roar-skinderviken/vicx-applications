@@ -23,7 +23,7 @@ object MiscTestUtils {
     const val JPEG_CONTENT_TYPE = "image/jpeg"
 
     const val VALID_PLAINTEXT_PASSWORD: String = "P4ssword"
-    const val VALID_BCRYPT_PASSWORD: String = "$2a$10\$sOuu7.j.dOykTbMoXwQpgulTjqUf0EutXqEj8YcZrsNkIzlyZGIry"
+    const val VALID_BCRYPT_PASSWORD: String = $$"$2a$10$sOuu7.j.dOykTbMoXwQpgulTjqUf0EutXqEj8YcZrsNkIzlyZGIry"
 
     infix fun LocalDateTime.shouldBeCloseTo(expected: LocalDateTime) =
         this

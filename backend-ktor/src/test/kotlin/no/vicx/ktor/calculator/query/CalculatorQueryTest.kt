@@ -61,7 +61,7 @@ class CalculatorQueryTest : BehaviorSpec() {
 
                 coEvery { mockCalculatorService.getPagedCalculations(1) } returns expectedPaginatedCalculations
 
-                val responseBody = performGraphQLPostAndAssertStatus<GetAllCalculations>(getAllCalculationsQuery)
+                val responseBody = performGraphQLPostAndAssertStatus<GetAllCalculations>(GET_ALL_CALCULATIONS_QUERY)
 
                 Then("the response body should contain JSON for paginated calculations") {
                     responseBody.data?.getAllCalculations shouldBe expectedPaginatedCalculations
@@ -81,7 +81,7 @@ class CalculatorQueryTest : BehaviorSpec() {
 
                     val responseBody =
                         performGraphQLPostAndAssertStatus<CreateCalculation>(
-                            createCalculationMutation,
+                            CREATE_CALCULATION_MUTATION,
                             addAuthHeader,
                         )
 
@@ -94,7 +94,7 @@ class CalculatorQueryTest : BehaviorSpec() {
             When("deleteCalculations request without auth") {
                 val responseBody =
                     performGraphQLPostAndAssertStatus<DeleteCalculations>(
-                        deleteCalculationsMutation,
+                        DELETE_CALCULATIONS_MUTATION,
                         false,
                     )
 
@@ -113,7 +113,7 @@ class CalculatorQueryTest : BehaviorSpec() {
 
                 val responseBody =
                     performGraphQLPostAndAssertStatus<DeleteCalculations>(
-                        deleteCalculationsMutation,
+                        DELETE_CALCULATIONS_MUTATION,
                         true,
                     )
 
@@ -133,7 +133,7 @@ class CalculatorQueryTest : BehaviorSpec() {
 
                 val responseBody =
                     performGraphQLPostAndAssertStatus<DeleteCalculations>(
-                        deleteCalculationsMutation,
+                        DELETE_CALCULATIONS_MUTATION,
                         true,
                     )
 
@@ -187,7 +187,7 @@ class CalculatorQueryTest : BehaviorSpec() {
     }
 
     companion object {
-        val getAllCalculationsQuery =
+        const val GET_ALL_CALCULATIONS_QUERY =
             """
             query {
                 getAllCalculations(page: 1) {
@@ -206,7 +206,7 @@ class CalculatorQueryTest : BehaviorSpec() {
             }
             """.trimIndent()
 
-        val createCalculationMutation =
+        const val CREATE_CALCULATION_MUTATION =
             """
             mutation {
                 createCalculation(firstValue: 2, secondValue: 1, operation: PLUS) {
@@ -221,7 +221,7 @@ class CalculatorQueryTest : BehaviorSpec() {
             }
             """.trimIndent()
 
-        val deleteCalculationsMutation =
+        const val DELETE_CALCULATIONS_MUTATION =
             """
             mutation {
                 deleteCalculations(ids: [1,2])

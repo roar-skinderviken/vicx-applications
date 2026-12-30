@@ -2,9 +2,9 @@ package no.vicx.ktor.user
 
 object ValidationUtils {
     private val usernameRegex = Regex("^[a-zA-Z0-9_-]+$")
-    private val passwordRegex = Regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*\$")
+    private val passwordRegex = Regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$")
     private val emailRegex = Regex("^[\\w._%+-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")
-    private val leadingOrTrailingBlanksRegex = Regex("^\\S.*\\S\$|^\\S\$")
+    private val leadingOrTrailingBlanksRegex = Regex("^\\S.*\\S$|^\\S$")
 
     fun String.validateUsername(validationErrors: MutableList<String>) {
         when {
