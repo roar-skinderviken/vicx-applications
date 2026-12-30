@@ -1,6 +1,5 @@
 package no.vicx.backend.user
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ninjasquad.springmockk.MockkBean
 import io.kotest.data.Row1
 import io.kotest.data.Row3
@@ -60,7 +59,10 @@ class UserControllerPatchTest(
             ) { userPatchVm ->
 
                 When("performing patch request with valid body: $userPatchVm") {
-                    val resultActions = mockMvc.perform(createValidCPatchRequest(userPatchVm))
+                    val resultActions =
+                        mockMvc.perform(
+                            createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
+                        )
 
                     Then("expect OK") {
                         resultActions.andExpect(status().isOk)
@@ -77,7 +79,10 @@ class UserControllerPatchTest(
                 Row3(UserPatchVm(null, "a"), "email", "It must be a well-formed email address"),
             ) { userPatchVm, field, expectedError ->
                 When("performing invalid patch request: $userPatchVm $field") {
-                    val resultActions = mockMvc.perform(createValidCPatchRequest(userPatchVm))
+                    val resultActions =
+                        mockMvc.perform(
+                            createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
+                        )
 
                     Then("expect BadRequest and validation error") {
                         resultActions
@@ -89,10 +94,6 @@ class UserControllerPatchTest(
         }
     }) {
     companion object {
-        private val objectMapper = ObjectMapper()
-
-        private fun createValidCPatchRequest(content: UserPatchVm) = createValidCPatchRequest(objectMapper.writeValueAsString(content))
-
         private fun createValidCPatchRequest(content: String) =
             patch("/api/user")
                 .content(content)

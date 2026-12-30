@@ -28,7 +28,7 @@ suspend fun MultiPartData.extractFormItemsAndFileItem(
             else -> Unit
         }
 
-        part.dispose()
+        part.release()
     }
 
     if (userCallback != null) {

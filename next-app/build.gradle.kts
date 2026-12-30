@@ -5,8 +5,8 @@ plugins {
 }
 
 node {
-    version.set("24.11.0")
-    npmVersion.set("11.6.1")
+    version.set("26.15.1")
+    npmVersion.set("12.2.3")
     download.set(true)
 }
 

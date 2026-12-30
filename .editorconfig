@@ -1,0 +1,5 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_standard_when-entry-bracing = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
