@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import {getServerSession} from "next-auth"
 import authOptions from "@/auth/authOptions"
 import UpdatePasswordForm from "@/app/user/dashboard/components/UpdatePasswordForm"
@@ -7,7 +8,7 @@ import ProfileCard from "@/app/user/dashboard/components/ProfileCard"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Dashboard | VICX"
 }
 

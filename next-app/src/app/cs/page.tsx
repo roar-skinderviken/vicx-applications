@@ -4,8 +4,9 @@ import Image from "next/image"
 import csBackgroundImage from "@/assets/images/cs2back.jpg"
 import Link from "next/link"
 import {MAPS} from "@/app/cs/mapEntries"
+import type {Metadata} from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Counter Strike Smokes | VICX"
 }
 

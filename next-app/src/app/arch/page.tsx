@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import Image from "next/image"
 
 import blackArchImage from "@/assets/images/blackarch.png"
@@ -10,7 +11,7 @@ import userImage from "@/assets/images/user.png"
 import grubImage from "@/assets/images/grub.png"
 import neoFetchImage from "@/assets/images/neofetch.png"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Arch | VICX"
 }
 
@@ -31,7 +32,7 @@ export default function ArchPage() {
                                 Media</h3>
                             <Image src={blackArchImage}
                                    alt="Prepare Installation Media"
-                                   priority={true}
+                                   preload
                                    className="w-full max-w-xs mb-3 mx-auto"/>
                             <p>Download the Arch Linux ISO and create a bootable USB drive.</p>
                             <ul className="list-disc ml-5">

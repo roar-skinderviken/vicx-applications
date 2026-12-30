@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import Image from "next/image"
 
 import nginxImage from "@/assets/images/nginx.png"
@@ -10,7 +11,7 @@ import archImage from "@/assets/images/arch.png"
 import mysqlImage from "@/assets/images/mysql.png"
 
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Portfolio | VICX"
 }
 

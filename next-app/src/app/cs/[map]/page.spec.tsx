@@ -29,8 +29,15 @@ describe("SmokesPage", () => {
     })
 
     describe("Routing", () => {
-        it("calls notFound() when an invalid map is provided", async () => {
-            render(await SmokesPage({params: Promise.resolve({map: "invalidMap"})}))
+        it("avbryter rendering med notFound() ved ugyldig kart", async () => {
+            const notFoundError = new Error("Not found")
+            jest.mocked(notFound).mockImplementationOnce(() => {
+                throw notFoundError
+            })
+
+            const page = SmokesPage({params: Promise.resolve({map: "invalidMap"})})
+
+            await expect(page).rejects.toBe(notFoundError)
             expect(notFound).toHaveBeenCalled()
         })
     })

@@ -1,4 +1,5 @@
 import SelectSmokePlace from "@/app/cs/[map]/SelectSmokePlace"
+import type {Metadata} from "next"
 import {notFound} from "next/navigation"
 import Hero from "@/components/Hero"
 import Image from "next/image"
@@ -9,7 +10,7 @@ import {MAPS} from "@/app/cs/mapEntries"
 export const dynamicParams = false
 export const revalidate = 3600
 
-export async function generateMetadata({params}: { params: Promise<{ map: string }> }) {
+export async function generateMetadata({params}: { params: Promise<{ map: string }> }): Promise<Metadata> {
     const {map} = await params
     const selectedMap = MAPS.find((currentMap) => currentMap.name === map)
 
@@ -38,7 +39,6 @@ const SmokesPage = async ({params}: { params: Promise<{ map: string }> }) => {
 
     if (!selectedMap) {
         notFound()
-        return
     }
 
     return (

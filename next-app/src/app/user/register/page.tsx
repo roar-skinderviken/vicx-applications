@@ -1,9 +1,10 @@
 import Hero from "@/components/Hero"
 import UserSignupForm from "@/app/user/register/UserSignupForm"
+import type {Metadata} from "next"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Sign Up | VICX"
 }
 

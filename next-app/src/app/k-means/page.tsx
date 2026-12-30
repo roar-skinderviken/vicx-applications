@@ -1,7 +1,8 @@
 import KMeansFormAndResult from "@/app/k-means/KMeansFormAndResult"
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "K-Means | VICX"
 }
 

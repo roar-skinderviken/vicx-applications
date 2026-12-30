@@ -1,11 +1,12 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import Image from "next/image"
 
 import tuxImage from "@/assets/images/Tux.png"
 import johnImage from "@/assets/images/john.png"
 import nmapImage from "@/assets/images/nmap.png"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Penetration Testing | VICX"
 }
 
@@ -24,7 +25,7 @@ export default function PenetrationTestingPage() {
                         <div className="mb-10">
                             <Image src={tuxImage}
                                    alt="Prepare Installation Media"
-                                   priority={true}
+                                   preload
                                    className="mx-auto mb-5"/>
                             <h3 className="text-3xl font-semibold mb-4 text-left">Distros</h3>
                             <p className="text-sm mb-6">

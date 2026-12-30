@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import Image from "next/image"
 
 import ubuntuImage from "@/assets/images/ubuntu.png"
@@ -7,7 +8,7 @@ import debianImage from "@/assets/images/debian.png"
 import kubernetesImage from "@/assets/images/kube.png"
 import raspberryImage from "@/assets/images/rasp.png"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Microk8s | VICX"
 }
 

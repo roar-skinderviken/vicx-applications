@@ -1,9 +1,10 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Signed out | VICX"
 }
 

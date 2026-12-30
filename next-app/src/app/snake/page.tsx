@@ -1,8 +1,9 @@
+import type {Metadata} from "next"
 import Script from "next/script"
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
 import {faArrowDown, faArrowLeft, faArrowRight, faArrowUp} from "@fortawesome/free-solid-svg-icons"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Snake | VICX"
 }
 

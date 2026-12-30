@@ -148,7 +148,7 @@ const UpdateProfileImageForm = ({onUploadSuccess, onCancel}: {
                         className="w-32 h-32 rounded-full mb-4"
                         width={128}
                         height={128}
-                        priority={true}
+                        preload
                         alt="Profile Image"/>
                     : <div
                         className="w-32 h-32 mb-4 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">

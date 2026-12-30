@@ -20,8 +20,8 @@ const Hero = ({
                 <Image
                     src={logoImage}
                     alt="Welcome to VICX!"
-                    priority={true}
-                    className="w-[400px]"/>
+                    preload
+                    className="w-100"/>
             </h1>
         )
         : (

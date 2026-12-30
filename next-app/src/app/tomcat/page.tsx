@@ -1,7 +1,8 @@
 import Hero from "@/components/Hero"
 import CalculatorFormAndResult from "@/app/tomcat/CalculatorFormAndResult"
+import type {Metadata} from "next"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Tomcat | VICX"
 }
 

@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero"
+import type {Metadata} from "next"
 
 export interface MatchEntry {
     id: number,
@@ -39,7 +40,7 @@ const displayMatches = (matches: MatchEntry[]) =>
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Esport | VICX"
 }
 
