@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
         '.next/**',
         'out/**',
         'build/**',
+        'coverage/**',
+        '.flowbite-react/**',
         'next-env.d.ts',
     ]),
 ])
