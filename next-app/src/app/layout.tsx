@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const RootLayout = async ({children}: { children: ReactNode }) => {
     return (
-        <html lang="en">
+        <html lang="en" data-scroll-behavior="smooth">
         <body className="min-h-screen flex flex-col bg-gray-100 antialiased">
         <VicxNavbar/>
         {children}

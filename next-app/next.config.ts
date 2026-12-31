@@ -1,9 +1,10 @@
-import type { NextConfig } from "next"
-import { PHASE_TEST } from "next/constants"
+import type {NextConfig} from "next"
+import {PHASE_TEST} from "next/constants"
 import withFlowbiteReact from "flowbite-react/plugin/nextjs"
 
 const nextConfig: NextConfig = {
     output: "standalone",
+    agentRules: false,
     images: {
         remotePatterns: [
             {
