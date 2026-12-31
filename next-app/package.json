@@ -48,5 +48,10 @@
     "tailwindcss": "^4.3.5",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "flowbite-react": {
+      "deepmerge-ts": "^8.0.3"
+    }
   }
 }
