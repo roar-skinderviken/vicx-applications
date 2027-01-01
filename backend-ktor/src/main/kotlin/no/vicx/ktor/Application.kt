@@ -34,11 +34,10 @@ fun main(args: Array<String>) {
 suspend fun Application.module() {
     val esportToken = environment.config.property("esport.token").getString()
     val reCaptchaSecret = environment.config.property("recaptcha.secret").getString()
-    val useEmbeddedPg =
-        environment.config
-            .property("postgres.embedded")
-            .getString()
-            .toBoolean()
+    val useEmbeddedPg = environment.config
+        .property("postgres.embedded")
+        .getString()
+        .toBoolean()
 
     dependencies {
         provide { CalculatorRepository() }

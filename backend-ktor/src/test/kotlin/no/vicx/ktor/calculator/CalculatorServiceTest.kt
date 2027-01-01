@@ -17,6 +17,7 @@ import no.vicx.ktor.db.model.CalculatorOperation
 import no.vicx.ktor.db.repository.CalculatorRepository
 import java.time.LocalDateTime
 
+@Suppress("DestructuringDeclaration")
 class CalculatorServiceTest :
     BehaviorSpec({
         val calculatorRepository: CalculatorRepository = mockk()
@@ -74,10 +75,10 @@ class CalculatorServiceTest :
                     val paginatedCalculations = sut.getPagedCalculations(expectedPageNumber)
 
                     Then("it should return the expected number of calculations and pages") {
-                        paginatedCalculations.asClue {
-                            it.calculations shouldHaveSize DEFAULT_PAGE_SIZE
-                            it.page shouldBe expectedPageNumber
-                            it.totalPages shouldBe expectedTotalPages
+                        paginatedCalculations.asClue { (val calculations, val page, val totalPages) ->
+                            calculations shouldHaveSize DEFAULT_PAGE_SIZE
+                            page shouldBe expectedPageNumber
+                            totalPages shouldBe expectedTotalPages
                         }
                     }
                 }

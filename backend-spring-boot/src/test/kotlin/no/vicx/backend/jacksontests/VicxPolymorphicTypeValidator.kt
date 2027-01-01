@@ -24,6 +24,5 @@ class VicxPolymorphicTypeValidator(
         subType: JavaType,
     ) = validityFor(subType.rawClass.name)
 
-    private fun validityFor(className: String): Validity =
-        if (allowedPrefixes.any { className.startsWith(it) }) Validity.ALLOWED else Validity.DENIED
+    private fun validityFor(className: String): Validity = if (allowedPrefixes.any { className.startsWith(it) }) Validity.ALLOWED else Validity.DENIED
 }

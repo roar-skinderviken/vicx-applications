@@ -37,10 +37,9 @@ import no.vicx.ktor.util.UserImageResult
 import no.vicx.ktor.util.extractFormItemsAndFileItem
 
 fun List<ValidationResult>.throwIfAnyInvalid(value: Any) {
-    val reasons =
-        this
-            .filterIsInstance<ValidationResult.Invalid>()
-            .flatMap { it.reasons }
+    val reasons = this
+        .filterIsInstance<ValidationResult.Invalid>()
+        .flatMap { it.reasons }
 
     if (reasons.isNotEmpty()) throw RequestValidationException(value, reasons)
 }
@@ -153,15 +152,16 @@ suspend fun Application.configureRestApi() {
                         val username = call.getAuthenticatedUsername()
 
                         val user = userService.getUserByUserName(username)
-                        val userImage = user.userImage ?: throw NotFoundException("User image for $username not found")
+                        (val contentType, val imageData) = user.userImage
+                            ?: throw NotFoundException("User image for $username not found")
 
                         call.response.headers.append(HttpHeaders.CacheControl, "no-store, no-cache, must-revalidate")
                         call.response.headers.append(HttpHeaders.Expires, "0")
 
                         call.respondBytes(
-                            contentType = ContentType.parse(userImage.contentType),
+                            contentType = ContentType.parse(contentType),
                             status = HttpStatusCode.OK,
-                            bytes = userImage.imageData,
+                            bytes = imageData,
                         )
                     }
 

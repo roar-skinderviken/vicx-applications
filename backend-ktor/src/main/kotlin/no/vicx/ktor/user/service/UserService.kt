@@ -18,11 +18,10 @@ class UserService(
     private val userRepository: UserRepository,
     private val passwordEncoder: PasswordEncoder = BCryptPasswordEncoder(),
 ) {
-    private val recaptchaCache =
-        AsyncCacheWrapper<String, Boolean>(
-            1,
-            TimeUnit.MINUTES,
-        ) { recaptchaToken -> recaptchaClient.verifyToken(recaptchaToken) }
+    private val recaptchaCache = AsyncCacheWrapper<String, Boolean>(
+        1,
+        TimeUnit.MINUTES,
+    ) { recaptchaToken -> recaptchaClient.verifyToken(recaptchaToken) }
 
     /**
      * Creates a new user with the specified details.
@@ -108,16 +107,16 @@ class UserService(
         changePasswordVm: ChangePasswordVm,
         username: String,
     ) {
-        val user = getUserByUserName(username)
+        (val id, val password) = getUserByUserName(username)
 
-        if (!passwordEncoder.matches(changePasswordVm.currentPassword, user.password)) {
+        if (!passwordEncoder.matches(changePasswordVm.currentPassword, password)) {
             throw RequestValidationException(changePasswordVm, listOf("currentPassword is incorrect"))
         }
 
         val encodedPassword = passwordEncoder.encode(changePasswordVm.password)
 
         userRepository.updateUser(
-            id = user.id,
+            id = id,
             password = encodedPassword,
         )
     }

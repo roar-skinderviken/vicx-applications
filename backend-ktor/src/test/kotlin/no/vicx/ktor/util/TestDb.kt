@@ -12,13 +12,12 @@ object TestDb {
 }
 
 fun configureTestDb(): DataSource {
-    val flyway =
-        Flyway
-            .configure()
-            .cleanDisabled(false)
-            .dataSource(TestDb.postgres)
-            .locations("classpath:db.migration")
-            .load()
+    val flyway = Flyway
+        .configure()
+        .cleanDisabled(false)
+        .dataSource(TestDb.postgres)
+        .locations("classpath:db.migration")
+        .load()
 
     flyway.clean()
     flyway.migrate()

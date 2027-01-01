@@ -30,10 +30,9 @@ class UserRepositoryTest :
             }
 
             When("saving user with plain-text password") {
-                val thrown =
-                    shouldThrow<IllegalArgumentException> {
-                        sut.createUser(userModelInTest.copy(password = VALID_PLAINTEXT_PASSWORD))
-                    }
+                val thrown = shouldThrow<IllegalArgumentException> {
+                    sut.createUser(userModelInTest.copy(password = VALID_PLAINTEXT_PASSWORD))
+                }
 
                 Then("it should throw exception with password-must-be-encrypted error") {
                     thrown.message shouldBe PASSWORD_MUST_BE_ENCRYPTED_MSG
@@ -46,8 +45,7 @@ class UserRepositoryTest :
                 val insertedUser = sut.createUser(userModelInTest)
 
                 Then("it should save the user in the database") {
-                    userInDb =
-                        transaction { VicxUserEntity[insertedUser.id].toModel() }
+                    userInDb = transaction { VicxUserEntity[insertedUser.id].toModel() }
                     userInDb.copy(userImage = null) shouldBe userModelInTest.copy(userImage = null)
                 }
 
@@ -61,17 +59,17 @@ class UserRepositoryTest :
             }
 
             When("saving valid user without user image") {
-                val insertedUser =
-                    sut.createUser(
-                        userModelInTest.copy(
-                            username = "~username2~",
-                            userImage = null,
-                        ),
-                    )
+                val insertedUser = sut.createUser(
+                    userModelInTest.copy(
+                        username = "~username2~",
+                        userImage = null,
+                    ),
+                )
 
                 Then("it should save the user in the database without user image") {
-                    val userInDb =
-                        transaction { VicxUserEntity[insertedUser.id].toModel() }
+                    val userInDb = transaction {
+                        VicxUserEntity[insertedUser.id].toModel()
+                    }
 
                     userInDb.userImage shouldBe null
                 }
@@ -83,13 +81,12 @@ class UserRepositoryTest :
 
             When("retrieving an existing user by username") {
                 transaction {
-                    val insertedUser =
-                        VicxUserEntity.new {
-                            username = userModelInTest.username
-                            name = userModelInTest.name
-                            email = userModelInTest.email
-                            password = userModelInTest.password
-                        }
+                    val insertedUser = VicxUserEntity.new {
+                        username = userModelInTest.username
+                        name = userModelInTest.name
+                        email = userModelInTest.email
+                        password = userModelInTest.password
+                    }
 
                     UserImageEntity.new(insertedUser.id.value) {
                         this.contentType = userImageModelInTest.contentType
@@ -134,16 +131,15 @@ class UserRepositoryTest :
                 Row3("No values changed", null, null),
             ) { description, newName, newEmail ->
                 When("updating a user, $description") {
-                    val insertedUser =
-                        transaction {
-                            VicxUserEntity
-                                .new {
-                                    username = userModelInTest.username
-                                    name = userModelInTest.name
-                                    email = userModelInTest.email
-                                    password = userModelInTest.password
-                                }.toModel()
-                        }
+                    val insertedUser = transaction {
+                        VicxUserEntity
+                            .new {
+                                username = userModelInTest.username
+                                name = userModelInTest.name
+                                email = userModelInTest.email
+                                password = userModelInTest.password
+                            }.toModel()
+                    }
 
                     sut.updateUser(
                         id = insertedUser.id,
@@ -152,10 +148,9 @@ class UserRepositoryTest :
                     )
 
                     Then("it should save changes in the database") {
-                        val userInDb =
-                            transaction {
-                                VicxUserEntity[1L].toModel()
-                            }
+                        val userInDb = transaction {
+                            VicxUserEntity[1L].toModel()
+                        }
 
                         assertSoftly(userInDb) {
                             name shouldBe (newName ?: userModelInTest.name)

@@ -92,5 +92,26 @@ describe("UpdateProfileImageForm", () => {
 
             await waitFor(() => expect(mockOnUploadSuccess).toHaveBeenCalled())
         })
+
+        it("displays the detail from a ProblemDetail response", async () => {
+            const detail = "Image storage is temporarily unavailable"
+            mockGetSession.mockResolvedValueOnce(validSession)
+            fetchMock.mockResponseOnce(
+                JSON.stringify({
+                    type: "about:blank",
+                    title: "Service Unavailable",
+                    status: 503,
+                    detail
+                }),
+                {status: 503}
+            )
+            await setupForSubmit()
+
+            await act(() => fireEvent.click(screen.getByRole("button", {name: "Save"})))
+
+            await waitFor(() =>
+                expect(screen.getByRole("alert")).toHaveTextContent(detail)
+            )
+        })
     })
 })

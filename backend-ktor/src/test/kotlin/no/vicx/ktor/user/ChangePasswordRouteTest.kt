@@ -19,7 +19,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.just
 import no.vicx.ktor.RouteTestBase
-import no.vicx.ktor.error.ApiError
+import no.vicx.ktor.error.ApiProblemDetail
 import no.vicx.ktor.user.UserTestConstants.API_USER_PASSWORD
 import no.vicx.ktor.user.vm.ChangePasswordVm
 import no.vicx.ktor.util.MiscTestUtils.VALID_PLAINTEXT_PASSWORD
@@ -32,10 +32,9 @@ class ChangePasswordRouteTest :
     RouteTestBase({
         Given("a mocked environment for testing") {
             When("updating the password without authentication") {
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, changePasswordVm, false)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, changePasswordVm, false)
+                }
 
                 Then("the response status should be Unauthorized") {
                     response.status shouldBe HttpStatusCode.Unauthorized
@@ -48,10 +47,9 @@ class ChangePasswordRouteTest :
                 coEvery { mockUserRepository.findByUsername(USERNAME_IN_TEST) } returns userModelInTest
                 coEvery { mockUserRepository.updateUser(any(), any(), any(), any()) } just Runs
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, changePasswordVm)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, changePasswordVm)
+                }
 
                 Then("the response status should be OK") {
                     response.status shouldBe HttpStatusCode.OK
@@ -75,16 +73,15 @@ class ChangePasswordRouteTest :
             When("providing an incorrect current password") {
                 coEvery { mockUserRepository.findByUsername(USERNAME_IN_TEST) } returns userModelInTest
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(
-                            httpClient,
-                            ChangePasswordVm(
-                                "~invalid-existing-password~",
-                                "$VALID_PLAINTEXT_PASSWORD-changed",
-                            ),
-                        )
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(
+                        httpClient,
+                        ChangePasswordVm(
+                            "~invalid-existing-password~",
+                            "$VALID_PLAINTEXT_PASSWORD-changed",
+                        ),
+                    )
+                }
 
                 Then("the response status should be BadRequest") {
                     response.status shouldBe HttpStatusCode.BadRequest
@@ -95,9 +92,9 @@ class ChangePasswordRouteTest :
                     }
                 }
 
-                And("the response body should contain an ApiError with incorrect password error") {
+                And("the response body should contain an incorrect-password validation problem detail") {
                     localAssertValidationErrors(
-                        response.body<ApiError>(),
+                        response.body<ApiProblemDetail>(),
                         mapOf("currentPassword" to "currentPassword is incorrect"),
                     )
                 }
@@ -106,10 +103,9 @@ class ChangePasswordRouteTest :
             When("updating the password for a non-existent user") {
                 coEvery { mockUserRepository.findByUsername(any()) } returns null
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, changePasswordVm)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, changePasswordVm)
+                }
 
                 Then("the response status should be NotFound") {
                     response.status shouldBe HttpStatusCode.NotFound
@@ -118,8 +114,8 @@ class ChangePasswordRouteTest :
                     coVerify(exactly = 0) { mockUserRepository.updateUser(any(), any(), any(), any()) }
                 }
 
-                And("the response body should contain an ApiError with user-not-found error") {
-                    response.body<ApiError>().message shouldBe "User $USERNAME_IN_TEST not found"
+                And("the response body should contain a not-found problem detail") {
+                    response.body<ApiProblemDetail>().detail shouldBe "Resource not found"
                 }
             }
 
@@ -161,10 +157,9 @@ class ChangePasswordRouteTest :
                 When("providing invalid input: $description") {
                     coEvery { mockUserRepository.findByUsername(any()) } returns null
 
-                    val response =
-                        withTestApplicationContext { httpClient ->
-                            performPatchRequest(httpClient, changePasswordVm)
-                        }
+                    val response = withTestApplicationContext { httpClient ->
+                        performPatchRequest(httpClient, changePasswordVm)
+                    }
 
                     Then("the response status should be BadRequest") {
                         response.status shouldBe HttpStatusCode.BadRequest
@@ -172,9 +167,9 @@ class ChangePasswordRouteTest :
                         coVerify { mockUserRepository wasNot called }
                     }
 
-                    And("the response body should contain an ApiError with the expected validation errors") {
+                    And("the response body should contain a validation problem detail") {
                         localAssertValidationErrors(
-                            apiError = response.body<ApiError>(),
+                            problem = response.body<ApiProblemDetail>(),
                             expectedValidationErrors = expectedValidationErrors,
                         )
                     }
@@ -194,15 +189,14 @@ class ChangePasswordRouteTest :
                 setBody<ChangePasswordVm>(body)
             }
 
-        val changePasswordVm =
-            ChangePasswordVm(
-                VALID_PLAINTEXT_PASSWORD,
-                "$VALID_PLAINTEXT_PASSWORD-changed",
-            )
+        val changePasswordVm = ChangePasswordVm(
+            VALID_PLAINTEXT_PASSWORD,
+            "$VALID_PLAINTEXT_PASSWORD-changed",
+        )
 
         fun localAssertValidationErrors(
-            apiError: ApiError,
+            problem: ApiProblemDetail,
             expectedValidationErrors: Map<String, String>,
-        ) = assertValidationErrors(apiError, API_USER_PASSWORD, expectedValidationErrors)
+        ) = assertValidationErrors(problem, API_USER_PASSWORD, expectedValidationErrors)
     }
 }

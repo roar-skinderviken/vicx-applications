@@ -11,8 +11,11 @@ import no.vicx.backend.user.vm.UserVm
 import no.vicx.backend.user.vm.UserVm.Companion.fromVicxUser
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.test.web.reactive.server.expectBody
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
@@ -26,30 +29,37 @@ class UserControllerGetTest(
                 val resultActions = mockMvc.perform(get("/api/user"))
 
                 Then("expect Unauthorized") {
-                    resultActions.andExpect(status().isUnauthorized())
+                    resultActions
+                        .andExpect(status().isUnauthorized())
+                        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                        .andExpect(jsonPath("$.status").value(401))
+                        .andExpect(jsonPath("$.detail").value("Authentication is required"))
+                        .andExpect(header().exists(HttpHeaders.WWW_AUTHENTICATE))
                 }
             }
 
             When("performing GET request") {
-                val resultActions =
-                    mockMvc.perform(
-                        get("/api/user")
-                            .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST_GITHUB),
-                    )
+                val resultActions = mockMvc.perform(
+                    get("/api/user")
+                        .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST_GITHUB),
+                )
 
                 Then("expect Forbidden") {
-                    resultActions.andExpect(status().isForbidden())
+                    resultActions
+                        .andExpect(status().isForbidden())
+                        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                        .andExpect(jsonPath("$.status").value(403))
+                        .andExpect(jsonPath("$.detail").value("Access is denied"))
                 }
             }
 
             When("performing GET for non-existing user") {
                 every { userService.getUserByUserName(any()) } throws NotFoundException("User user1 not found")
 
-                val resultActions =
-                    mockMvc.perform(
-                        get("/api/user")
-                            .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST),
-                    )
+                val resultActions = mockMvc.perform(
+                    get("/api/user")
+                        .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST),
+                )
 
                 Then("expect NotFound") {
                     resultActions.andExpect(status().isNotFound())
@@ -59,11 +69,10 @@ class UserControllerGetTest(
             When("performing GET for existing user") {
                 every { userService.getUserByUserName(any()) } returns createValidVicxUser()
 
-                val resultActions =
-                    mockMvc.perform(
-                        get("/api/user")
-                            .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST),
-                    )
+                val resultActions = mockMvc.perform(
+                    get("/api/user")
+                        .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST),
+                )
 
                 Then("expect OK") {
                     resultActions

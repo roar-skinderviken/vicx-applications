@@ -7,6 +7,7 @@ import io.ktor.server.application.install
 import io.ktor.server.auth.Authentication
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
+import no.vicx.ktor.plugins.respondAuthenticationProblem
 import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
@@ -14,12 +15,10 @@ import java.time.Instant
 import java.util.Date
 
 object SecurityTestUtils {
-    private val keyPair =
-        KeyPairGenerator
-            .getInstance("RSA")
-            .apply {
-                initialize(2048)
-            }.genKeyPair()
+    private val keyPair = KeyPairGenerator
+        .getInstance("RSA")
+        .apply { initialize(2048) }
+        .genKeyPair()
 
     private val privateKey = keyPair.private as RSAPrivateKey
     private val publicKey = keyPair.public as RSAPublicKey
@@ -52,6 +51,9 @@ object SecurityTestUtils {
                 }
                 validate { credential ->
                     JWTPrincipal(credential.payload) // Accept any payload
+                }
+                challenge { defaultScheme, realm ->
+                    call.respondAuthenticationProblem(defaultScheme, realm)
                 }
             }
         }

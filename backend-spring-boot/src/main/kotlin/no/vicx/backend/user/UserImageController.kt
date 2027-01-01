@@ -14,6 +14,7 @@ import no.vicx.backend.user.validation.ProfileImage
 import no.vicx.database.user.UserImageRepository
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.validation.annotation.Validated
@@ -42,19 +43,47 @@ class UserImageController(
                 responseCode = "201",
                 description = "Image uploaded successfully",
                 content = [Content()],
-            ), ApiResponse(
+            ),
+            ApiResponse(
                 responseCode = "400",
-                description = "Invalid image format or file too large",
-                content = [Content()],
-            ), ApiResponse(
+                description = "Invalid image format or file too large. Validation failures include a validationErrors extension.",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "403",
                 description = "Access denied",
-                content = [Content()],
-            ), ApiResponse(responseCode = "500", description = "Server error", content = [Content()]),
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
@@ -85,29 +114,57 @@ class UserImageController(
                     Content(
                         mediaType = MediaType.IMAGE_PNG_VALUE,
                         schema = Schema(type = "string", format = "binary"),
-                    ), Content(mediaType = MediaType.IMAGE_JPEG_VALUE, schema = Schema(type = "string", format = "binary")),
+                    ),
+                    Content(mediaType = MediaType.IMAGE_JPEG_VALUE, schema = Schema(type = "string", format = "binary")),
                 ],
-            ), ApiResponse(
+            ),
+            ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "403",
                 description = "Access denied",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "404",
                 description = "Image not found for the user",
-                content = [Content()],
-            ), ApiResponse(responseCode = "500", description = "Server error", content = [Content()]),
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @GetMapping(produces = [MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE])
     fun getUserImage(authentication: Authentication): ResponseEntity<ByteArray> {
-        val userImage =
-            userImageRepository
-                .findByUserUsername(authentication.name)
-                .orElseThrow { NotFoundException("Image for user " + authentication.name + " not found") }
+        val userImage = userImageRepository
+            .findByUserUsername(authentication.name)
+            .orElseThrow { NotFoundException("Image for user ${authentication.name} not found") }
 
         return ResponseEntity
             .ok()
@@ -124,19 +181,47 @@ class UserImageController(
                 responseCode = "204",
                 description = "Image deleted successfully",
                 content = [Content()],
-            ), ApiResponse(
+            ),
+            ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "403",
                 description = "User not allowed",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "404",
                 description = "Image not found for the user",
-                content = [Content()],
-            ), ApiResponse(responseCode = "500", description = "Server error", content = [Content()]),
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @DeleteMapping

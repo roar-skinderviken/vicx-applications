@@ -11,13 +11,11 @@ import java.io.ByteArrayOutputStream
 
 object MultiPartUtils {
     suspend fun consumeAndValidateUserImageFilePart(imagePart: PartData.FileItem): UserImageResult {
-        val fileContent =
-            readFileItemAsByteArray(imagePart)
-                ?: return UserImageResult.InvalidImageResult(ValidationResult.Invalid(INVALID_FILE_SIZE_MSG))
+        val fileContent = readFileItemAsByteArray(imagePart)
+            ?: return UserImageResult.InvalidImageResult(ValidationResult.Invalid(INVALID_FILE_SIZE_MSG))
 
-        val detectedContentType =
-            detectContentType(fileContent)
-                ?: return UserImageResult.InvalidImageResult(ValidationResult.Invalid(FILE_DETECTION_ERROR_MSG))
+        val detectedContentType = detectContentType(fileContent)
+            ?: return UserImageResult.InvalidImageResult(ValidationResult.Invalid(FILE_DETECTION_ERROR_MSG))
 
         if (!allowedContentTypes.contains(ContentType.parse(detectedContentType))) {
             return UserImageResult.InvalidImageResult(ValidationResult.Invalid(INVALID_CONTENT_TYPE_MSG))

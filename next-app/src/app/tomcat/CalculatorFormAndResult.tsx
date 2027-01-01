@@ -1,6 +1,6 @@
 "use client"
 
-import {useCallback, useState} from "react"
+import {useState} from "react"
 import {FormProvider, useForm, useWatch} from "react-hook-form"
 import {yupResolver} from "@hookform/resolvers/yup"
 import * as yup from "yup"
@@ -88,6 +88,7 @@ export interface CalculationResult extends CalculatorFormData {
     createdAt: Date
 }
 
+/** Runs calculations and manages the user's paginated calculation history. */
 const CalculatorFormAndResult = () => {
     const [result, setResult] = useState<CalculationResult>()
     const [username, setUsername] = useState<string>()
@@ -111,71 +112,75 @@ const CalculatorFormAndResult = () => {
         name: "operation"
     })
 
-    const fetchPreviousCalculations = (pageNumber: number) => {
-        publicApiClient()
+    /** Loads a page of prior calculations, optionally replacing the existing list. */
+    const fetchPreviousCalculations = async (pageNumber: number, replaceResults = false) => {
+        const response = await publicApiClient()
             .query(previousResultsQuery, {page: pageNumber}).toPromise()
-            .then(response => response.data)
-            .then(data => {
-                const innerResult = data.getAllCalculations
-                setHasMorePreviousResults(innerResult.page < innerResult.totalPages - 1)
-                setPreviousResults(prev => [...prev, ...innerResult.calculations])
-            })
+        const innerResult = response.data.getAllCalculations
+        setHasMorePreviousResults(innerResult.page < innerResult.totalPages - 1)
+        setPreviousResults(prev => replaceResults ? innerResult.calculations : [...prev, ...innerResult.calculations])
     }
 
-    const onFetchMore = () => {
-        fetchPreviousCalculations(currentPreviousResultPage + 1)
-        setCurrentPreviousResultPage(prev => prev + 1)
+    /** Loads the next page and returns its request so callers can await completion. */
+    const onFetchMore = async () => {
+        const nextPage = currentPreviousResultPage + 1
+        await fetchPreviousCalculations(nextPage)
+        setCurrentPreviousResultPage(nextPage)
     }
 
-    const onDeleteCallback = useCallback((idsToDelete: number[]) => {
+    /** Deletes selected calculations and reloads the first page. */
+    const onDeleteCallback = async (idsToDelete: number[]) => {
+        const session = await getSession()
+        const sessionUser = await extractUserOrSignOut(session)
+        const hasUserRole = hasOneOfRoles(["USER", "GITHUB_USER"], sessionUser)
+        if (!hasUserRole) {
+            throw new Error("User not allowed to perform this operation")
+        }
+
+        const result = await restrictedApiClient()
+            .mutation(deleteCalculationsQuery, {ids: idsToDelete})
+            .toPromise()
+        if (result.error) throw result.error
+
         setCurrentPreviousResultPage(0)
-        setPreviousResults([])
-        getSession()
-            .then(extractUserOrSignOut)
-            .then(sessionUser => {
-                    const hasUserRole = hasOneOfRoles(["USER", "GITHUB_USER"], sessionUser)
-                    if (!hasUserRole) {
-                        throw new Error('User not allowed to perform this operation')
-                    }
-                    return restrictedApiClient()
-                }
-            )
-            .then(client => client.mutation(deleteCalculationsQuery, {ids: idsToDelete}))
-            .then(() => fetchPreviousCalculations(0))
-    }, [])
+        await fetchPreviousCalculations(0, true)
+    }
 
+    /** Creates a calculation and waits for the initial history page to refresh. */
     const onSubmit = async (formData: CalculatorFormData) => {
         setIsLoading(true)
         setResult(undefined)
         setCurrentPreviousResultPage(0)
         setPreviousResults([])
 
-        getSession()
-            .then(extractUserOrSignOut)
-            .then(sessionUser => {
-                    const hasUserRole = hasOneOfRoles(["USER", "GITHUB_USER"], sessionUser)
-                    if (hasUserRole) {
-                        setUsername(sessionUser.id || undefined)
-                    }
+        try {
+            const session = await getSession()
+            const sessionUser = await extractUserOrSignOut(session)
+            const hasUserRole = hasOneOfRoles(["USER", "GITHUB_USER"], sessionUser)
+            if (hasUserRole) {
+                setUsername(sessionUser.id || undefined)
+            }
 
-                    return hasUserRole
-                        ? restrictedApiClient()
-                        : publicApiClient()
-                }
-            )
-            .then(client => client
+            const client = hasUserRole ? restrictedApiClient() : publicApiClient()
+            const result = await client
                 .mutation(createCalculationQuery, {
                     firstValue: formData.firstValue,
                     secondValue: formData.secondValue,
                     operation: formData.operation as CalculatorOperation
                 })
                 .toPromise()
-            )
-            .then(response => response.data)
-            .then(data => setResult(data.createCalculation))
-            .then(() => fetchPreviousCalculations(0))
-            .catch(error => console.debug("Error:", error))
-            .finally(() => setIsLoading(false))
+            if (result.error) {
+                console.debug("Error:", result.error)
+                return
+            }
+
+            setResult(result.data.createCalculation)
+            await fetchPreviousCalculations(0)
+        } catch (error) {
+            console.debug("Error:", error)
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     return (

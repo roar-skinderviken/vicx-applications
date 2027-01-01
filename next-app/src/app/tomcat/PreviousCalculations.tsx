@@ -1,6 +1,6 @@
 "use client"
 
-import {Checkbox, Label, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow} from "flowbite-react"
+import {Checkbox, HelperText, Label, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow} from "flowbite-react"
 import {CalculationResult} from "@/app/tomcat/CalculatorFormAndResult"
 import {ChangeEvent, useEffect, useState} from "react"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
@@ -17,6 +17,7 @@ export const formatCalculation = (calculation: CalculationResult) => {
     return `${calculation.firstValue} ${operation} ${calculation.secondValue} = ${calculation.result}`
 }
 
+/** Displays calculation history and actions for paging or deleting selected rows. */
 const PreviousCalculations = (
     {
         calculations,
@@ -30,18 +31,17 @@ const PreviousCalculations = (
         calculations: CalculationResult[],
         username?: string,
         hasMorePages?: boolean
-        onDelete?: (idsToDelete: number[]) => void
-        onFetchMore?: () => void
+        onDelete?: (idsToDelete: number[]) => void | Promise<void>
+        onFetchMore?: () => void | Promise<void>
     }) => {
     const [selectedItems, setSelectedItems] = useState<number[]>([])
     const [isLoadingDeleteItems, setIsLoadingDeleteItems] = useState(false)
     const [isLoadingFetchMore, setIsLoadingFetchMore] = useState(false)
+    const [actionError, setActionError] = useState<string>()
 
     useEffect(() => {
         const reset = () => {
             setSelectedItems([])
-            setIsLoadingFetchMore(false)
-            setIsLoadingDeleteItems(false)
         }
 
         const timeout = setTimeout(reset, 0)
@@ -72,10 +72,41 @@ const PreviousCalculations = (
             : []
         )
 
+    /** Deletes selected calculations and reports failures while resetting the spinner. */
+    const handleDeleteSelected = async () => {
+        setActionError(undefined)
+        setIsLoadingDeleteItems(true)
+        try {
+            await onDelete(selectedItems)
+        } catch {
+            setActionError("Could not complete the request. Please try again.")
+        } finally {
+            setIsLoadingDeleteItems(false)
+        }
+    }
+
+    /** Fetches the next page and reports failures while resetting the spinner. */
+    const handleFetchMore = async () => {
+        setActionError(undefined)
+        setIsLoadingFetchMore(true)
+        try {
+            await onFetchMore()
+        } catch {
+            setActionError("Could not complete the request. Please try again.")
+        } finally {
+            setIsLoadingFetchMore(false)
+        }
+    }
+
     if (calculations.length < 1) return <></>
 
     return (
         <div className="mt-8">
+            {actionError && (
+                <div role="alert" className="mb-3">
+                    <HelperText color="failure">{actionError}</HelperText>
+                </div>
+            )}
             <div className="relative flex flex-col md:flex-row items-center md:justify-center mb-3">
                 <h3 className="text-base font-semibold text-gray-700 mb-2 md:mb-0">
                     Previous results on this server
@@ -87,10 +118,7 @@ const PreviousCalculations = (
                         type="button"
                         isLoading={isLoadingDeleteItems}
                         disabled={!selectedItems.length}
-                        onClick={() => {
-                            setIsLoadingDeleteItems(true)
-                            onDelete(selectedItems)
-                        }}
+                        onClick={handleDeleteSelected}
                         className="sm:absolute sm:left-4"
                         size="sm"/>
                 )}
@@ -155,10 +183,7 @@ const PreviousCalculations = (
                         buttonText="Fetch more"
                         type="button"
                         isLoading={isLoadingFetchMore}
-                        onClick={() => {
-                            setIsLoadingFetchMore(true)
-                            onFetchMore()
-                        }}
+                        onClick={handleFetchMore}
                         className="flex items-center space-x-2"
                         size="sm"/>
                 </div>

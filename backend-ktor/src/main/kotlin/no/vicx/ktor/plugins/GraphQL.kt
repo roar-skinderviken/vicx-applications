@@ -26,23 +26,20 @@ suspend fun Application.configureGraphQL() {
 
     install(GraphQL) {
         schema {
-            packages =
-                listOf(
-                    "no.vicx.ktor.calculator.vm",
-                    "no.vicx.ktor.calculator.query",
-                    "no.vicx.ktor.db.model",
-                )
+            packages = listOf(
+                "no.vicx.ktor.calculator.vm",
+                "no.vicx.ktor.calculator.query",
+                "no.vicx.ktor.db.model",
+            )
 
-            queries =
-                listOf(
-                    CalculatorQuery(calculatorService),
-                )
+            queries = listOf(
+                CalculatorQuery(calculatorService),
+            )
 
-            mutations =
-                listOf(
-                    no.vicx.ktor.calculator.query
-                        .CalculatorMutation(calculatorService, calculatorRepository),
-                )
+            mutations = listOf(
+                no.vicx.ktor.calculator.query
+                    .CalculatorMutation(calculatorService, calculatorRepository),
+            )
 
             server {
                 contextFactory = CustomGraphQLContextFactory()

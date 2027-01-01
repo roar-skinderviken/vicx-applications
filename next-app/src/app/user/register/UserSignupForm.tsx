@@ -17,16 +17,19 @@ import {signIn} from "next-auth/react"
 import {signInOptions} from "@/components/navbar/navbarConstants"
 import {DEFAULT_OAUTH_CLIENT_ID} from "@/auth/authProviders"
 import {userRegistrationSchema} from "@/app/user/register/userRegistrationSchema"
+import {parseProblemDetails} from "@/utils/problemDetails"
 
 export const USER_REGISTRATION_URL = "/api/register"
 
 type UserSignupFormData = InferType<typeof userRegistrationSchema>
 
+/** Renders the signup form and presents server-side validation or API errors. */
 const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
     const [profileImage, setProfileImage] = useState<string | undefined>(undefined)
     const [isLoading, setIsLoading] = useState<boolean>(false)
     const [result, setResult] = useState<string>()
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>()
+    const [apiError, setApiError] = useState<string>()
 
     const methods = useForm<UserSignupFormData>({
         resolver: yupResolver(userRegistrationSchema),
@@ -65,10 +68,14 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
     }, [watchedFile, errors.image])
 
     useEffect(() => {
-        const timeout = setTimeout(() => setValidationErrors(undefined), 0)
+        const timeout = setTimeout(() => {
+            setValidationErrors(undefined)
+            setApiError(undefined)
+        }, 0)
         return () => clearTimeout(timeout)
     }, [watchedUsername])
 
+    /** Submits registration data and maps Problem Details to field or API feedback. */
     const onSubmit = async (formData: UserSignupFormData) => {
         const multipartFormData = new FormData()
         multipartFormData.append("username", formData.username)
@@ -82,6 +89,7 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
         }
 
         setValidationErrors(undefined)
+        setApiError(undefined)
         setIsLoading(true)
 
         const fetchConfig = {
@@ -97,9 +105,10 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
             })
             .then(data => setResult(data))
             .catch(error => {
-                if (error.validationErrors) {
-                    setValidationErrors(error.validationErrors)
-                }
+                const problem = parseProblemDetails(error)
+                const hasValidationErrors = Object.keys(problem.validationErrors).length > 0
+                setValidationErrors(hasValidationErrors ? problem.validationErrors : undefined)
+                setApiError(hasValidationErrors ? undefined : problem.detail)
             })
             .finally(() => setIsLoading(false))
     }
@@ -139,6 +148,12 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
                     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 w-full max-w-lg">
                         <input type="hidden" {...register("reCaptchaToken")} />
 
+                        {apiError && (
+                            <div role="alert">
+                                <HelperText color="failure" className="text-left">{apiError}</HelperText>
+                            </div>
+                        )}
+
                         <ValidatedTextInput
                             label="Username"
                             errorMessage={validationErrors?.username}
@@ -176,6 +191,7 @@ const UserSignupForm = ({reCaptchaSiteKey}: { reCaptchaSiteKey: string }) => {
                                 sitekey={reCaptchaSiteKey}
                                 onChange={async (token: string) => {
                                     setValidationErrors(undefined)
+                                    setApiError(undefined)
                                     methods.setValue("reCaptchaToken", token)
                                     await trigger('reCaptchaToken')
                                 }}

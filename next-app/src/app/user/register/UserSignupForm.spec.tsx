@@ -3,6 +3,10 @@ import UserSignupForm from "./UserSignupForm"
 import {changeInputValue, delayedResponse} from "@/testUtils"
 
 const errorResponse = {
+    type: "about:blank",
+    title: "Bad Request",
+    status: 400,
+    detail: "Validation failed",
     validationErrors: {
         username: "This name is in use",
         recaptchaToken: "Invalid reCAPTCHA, please wait to token expires and try again"
@@ -216,6 +220,23 @@ describe("UserSignupForm", () => {
             await act(() => fireEvent.click(screen.getByRole("button")))
 
             expect(screen.queryByText("This name is in use")).toBeInTheDocument()
+        })
+
+        it("displays the detail from a ProblemDetail response", async () => {
+            const detail = "Registration is temporarily unavailable"
+            fetchMock.mockResponseOnce(
+                JSON.stringify({
+                    type: "about:blank",
+                    title: "Service Unavailable",
+                    status: 503,
+                    detail
+                }),
+                {status: 503}
+            )
+
+            await act(() => fireEvent.click(screen.getByRole("button")))
+
+            expect(await screen.findByRole("alert")).toHaveTextContent(detail)
         })
 
         it("removes backend validation error when user edits username", async () => {

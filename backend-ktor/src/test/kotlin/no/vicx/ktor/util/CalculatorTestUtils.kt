@@ -11,13 +11,13 @@ object CalculatorTestUtils {
         id: Long = 0L,
         username: String? = USERNAME_IN_TEST,
     ) = CalcEntry(
-        id,
-        42,
-        43,
-        CalculatorOperation.PLUS,
-        85,
-        username,
-        LocalDateTime.now().plusSeconds(id).toKotlinLocalDateTime(),
+        id = id,
+        firstValue = 42,
+        secondValue = 43,
+        operation = CalculatorOperation.PLUS,
+        result = 85,
+        username = username,
+        createdAt = LocalDateTime.now().plusSeconds(id).toKotlinLocalDateTime(),
     )
 
     fun generateTestCalcEntries(

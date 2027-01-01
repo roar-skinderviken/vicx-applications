@@ -15,13 +15,12 @@ class UserRepository {
         suspendTransaction {
             require(bcryptRegex.matches(userModel.password)) { PASSWORD_MUST_BE_ENCRYPTED_MSG }
 
-            val insertedUser =
-                VicxUserEntity.new {
-                    username = userModel.username
-                    name = userModel.name
-                    password = userModel.password
-                    email = userModel.email
-                }
+            val insertedUser = VicxUserEntity.new {
+                username = userModel.username
+                name = userModel.name
+                password = userModel.password
+                email = userModel.email
+            }
 
             if (userModel.userImage != null) {
                 UserImageEntity.new(insertedUser.id.value) {

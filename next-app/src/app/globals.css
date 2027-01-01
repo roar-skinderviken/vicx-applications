@@ -134,15 +134,6 @@ html {
     width: 25%; /* Full width for consistency */
 }
 
-/* K-Means */
-
-/* Canvas for Chart */
-#chartContainer {
-    width: 70%;
-    margin: auto;
-    display: none; /* Hidden until user clicks 'Show Chart' */
-}
-
 /* Counter Strike */
 
 .cs-side-button {

@@ -1,4 +1,4 @@
-import {fireEvent, render, screen} from "@testing-library/react"
+import {fireEvent, render, screen, waitFor} from "@testing-library/react"
 import PreviousCalculations, {formatDate} from "@/app/tomcat/PreviousCalculations"
 import {CalculationResult} from "@/app/tomcat/CalculatorFormAndResult"
 import resetAllMocks = jest.resetAllMocks
@@ -214,10 +214,20 @@ describe("PreviousCalculations", () => {
             expect(mockOnDelete).toHaveBeenCalledWith([1])
         })
 
-        it("displays spinner when 'Delete selected' is clicked", () => {
+        it("displays spinner until selected calculations are deleted", async () => {
+            // Arrange
+            let finishDelete: () => void = () => {}
+            mockOnDelete.mockImplementation(() => new Promise<void>((resolve) => {
+                finishDelete = resolve
+            }))
+
+            // Act
             fireEvent.click(deleteSelectedButton)
 
+            // Assert
             expect(screen.queryByText("Loading...")).toBeInTheDocument()
+            finishDelete()
+            await waitFor(() => expect(screen.queryByText("Loading...")).not.toBeInTheDocument())
         })
 
         it("calls onFetchMore callback when 'Fetch more' is clicked", () => {
@@ -226,10 +236,48 @@ describe("PreviousCalculations", () => {
             expect(mockOnFetchMore).toHaveBeenCalled()
         })
 
-        it("displays spinner when 'Fetch more' is clicked", () => {
+        it("displays spinner until more calculations are fetched", async () => {
+            // Arrange
+            let finishFetch: () => void = () => {}
+            mockOnFetchMore.mockImplementation(() => new Promise<void>((resolve) => {
+                finishFetch = resolve
+            }))
+
+            // Act
             fireEvent.click(fetchMoreButton)
 
+            // Assert
             expect(screen.queryByText("Loading...")).toBeInTheDocument()
+            finishFetch()
+            await waitFor(() => expect(screen.queryByText("Loading...")).not.toBeInTheDocument())
+        })
+
+        it("shows an error and clears the fetch spinner when loading more fails", async () => {
+            // Arrange
+            mockOnFetchMore.mockRejectedValueOnce(new Error("request failed"))
+
+            // Act
+            fireEvent.click(fetchMoreButton)
+
+            // Assert
+            await waitFor(() => {
+                expect(screen.getByRole("alert")).toHaveTextContent("Could not complete the request. Please try again.")
+                expect(screen.queryByText("Loading...")).not.toBeInTheDocument()
+            })
+        })
+
+        it("shows an error and clears the delete spinner when deletion fails", async () => {
+            // Arrange
+            mockOnDelete.mockRejectedValueOnce(new Error("request failed"))
+
+            // Act
+            fireEvent.click(deleteSelectedButton)
+
+            // Assert
+            await waitFor(() => {
+                expect(screen.getByRole("alert")).toHaveTextContent("Could not complete the request. Please try again.")
+                expect(screen.queryByText("Loading...")).not.toBeInTheDocument()
+            })
         })
     })
 })

@@ -28,6 +28,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 
+@Suppress("DestructuringDeclaration")
 class CalculatorRepositoryTest :
     BehaviorSpec({
         val sut = CalculatorRepository()
@@ -153,12 +154,11 @@ class CalculatorRepositoryTest :
                 sut.deleteByIdIn(calcEntryIdsToDelete)
 
                 Then("it should delete the specified entry") {
-                    val thrown =
-                        transaction {
-                            shouldThrow<EntityNotFoundException> {
-                                CalcEntryEntity[1L]
-                            }
+                    val thrown = transaction {
+                        shouldThrow<EntityNotFoundException> {
+                            CalcEntryEntity[1L]
                         }
+                    }
                     thrown.message shouldBe "Entity CalcEntryEntity, id=1 not found in the database"
                 }
             }
@@ -182,10 +182,9 @@ class CalculatorRepositoryTest :
                     CalcEntryTable.selectAll().count() shouldBe 1
                 }
 
-                val deleteRecordsBefore =
-                    OffsetDateTime
-                        .now(ZoneOffset.UTC)
-                        .minus(5.minutes.toJavaDuration())
+                val deleteRecordsBefore = OffsetDateTime
+                    .now(ZoneOffset.UTC)
+                    .minus(5.minutes.toJavaDuration())
 
                 sut.deleteAllByCreatedAtBeforeAndUsernameNull(deleteRecordsBefore)
 

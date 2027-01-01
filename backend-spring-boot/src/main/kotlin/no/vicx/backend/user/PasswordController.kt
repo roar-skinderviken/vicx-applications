@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import no.vicx.backend.user.service.UserService
 import no.vicx.backend.user.vm.ChangePasswordVm
 import org.springframework.http.MediaType
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.validation.annotation.Validated
@@ -39,15 +40,47 @@ class PasswordController(
                             schema = Schema(type = "string", example = PASSWORD_CHANGED_BODY_TEXT),
                         ),
                     ),
-            ), ApiResponse(responseCode = "400", description = "Invalid input data", content = [Content()]), ApiResponse(
+            ),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid input data. Validation failures include a validationErrors extension.",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
-            ), ApiResponse(
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
                 responseCode = "403",
                 description = "Access denied",
-                content = [Content()],
-            ), ApiResponse(responseCode = "500", description = "Server error", content = [Content()]),
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "500",
+                description = "Server error",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @PatchMapping(consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.TEXT_PLAIN_VALUE])
@@ -61,7 +94,10 @@ class PasswordController(
         changePasswordVm: ChangePasswordVm,
         authentication: Authentication,
     ): ResponseEntity<String> {
-        userService.updatePassword(changePasswordVm, authentication.name)
+        userService.updatePassword(
+            changePasswordVm = changePasswordVm,
+            username = authentication.name,
+        )
         return ResponseEntity.ok(PASSWORD_CHANGED_BODY_TEXT)
     }
 

@@ -44,3 +44,19 @@ If the server starts successfully, you'll see the following output:
 2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
 ```
 
+## API error responses
+
+REST API errors use RFC 9457 problem details with the `application/problem+json` media type. Responses contain `type` (`about:blank`), the HTTP reason phrase as `title`, `status`, a safe `detail`, and the request path as `instance` (without the query string).
+
+The standard details are:
+
+| Status | Detail |
+| --- | --- |
+| 400 | `The request contains invalid data` |
+| 401 | `Authentication is required` |
+| 403 | `Access is denied` |
+| 404 | `Resource not found` |
+| 500 | `An unexpected error occurred` |
+| Other | `The request could not be processed` |
+
+Request validation errors use `Validation failed` as `detail` and include a `validationErrors` object mapping fields to their messages. Error responses do not include exception messages or the legacy `message`/`url` fields. Authentication failures retain the `WWW-Authenticate` challenge header.

@@ -25,7 +25,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.just
 import no.vicx.ktor.RouteTestBase
-import no.vicx.ktor.error.ApiError
+import no.vicx.ktor.error.ApiProblemDetail
 import no.vicx.ktor.user.UserTestConstants.API_USER_IMAGE
 import no.vicx.ktor.util.MiscTestUtils.GIF_CONTENT_TYPE
 import no.vicx.ktor.util.MiscTestUtils.GIF_RESOURCE_NAME
@@ -44,13 +44,12 @@ class UserImageRouteTest :
     RouteTestBase({
         Given("a mocked environment for testing") {
             When("posting to /user/image without authentication") {
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.post(API_USER_IMAGE) {
-                            contentType(ContentType.MultiPart.FormData)
-                            setBody(createMultiPartFormDataContent("image/png", "test-png.png"))
-                        }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.post(API_USER_IMAGE) {
+                        contentType(ContentType.MultiPart.FormData)
+                        setBody(createMultiPartFormDataContent("image/png", "test-png.png"))
                     }
+                }
 
                 Then("the response status should be Unauthorized") {
                     response.status shouldBe HttpStatusCode.Unauthorized
@@ -71,21 +70,20 @@ class UserImageRouteTest :
             ) { contentType, resourceName, expectedError ->
 
                 When("posting to /user/image with invalid image type $contentType") {
-                    val response =
-                        withTestApplicationContext { httpClient ->
-                            httpClient.post(API_USER_IMAGE) {
-                                bearerAuth(tokenStringInTest)
-                                contentType(ContentType.MultiPart.FormData)
-                                setBody(createMultiPartFormDataContent(contentType, resourceName))
-                            }
+                    val response = withTestApplicationContext { httpClient ->
+                        httpClient.post(API_USER_IMAGE) {
+                            bearerAuth(tokenStringInTest)
+                            contentType(ContentType.MultiPart.FormData)
+                            setBody(createMultiPartFormDataContent(contentType, resourceName))
                         }
+                    }
 
                     Then("the response status should be BadRequest") {
                         response.status shouldBe HttpStatusCode.BadRequest
                     }
 
-                    And("the response body should contain an ApiError with expected validation error") {
-                        response.body<ApiError>().validationErrors shouldBe mapOf("image" to expectedError)
+                    And("the response body should contain a validation problem detail") {
+                        response.body<ApiProblemDetail>().validationErrors shouldBe mapOf("image" to expectedError)
                     }
                 }
             }
@@ -99,21 +97,23 @@ class UserImageRouteTest :
                 When(
                     "posting to /user/image with valid image type $contentType, resource $resourceName, existing image = $hasExistingImage",
                 ) {
-                    val expectedUserModel =
-                        if (hasExistingImage) userModelInTest else userModelInTest.copy(userImage = null)
+                    val expectedUserModel = if (hasExistingImage) {
+                        userModelInTest
+                    } else {
+                        userModelInTest.copy(userImage = null)
+                    }
 
                     coEvery { mockUserRepository.findByUsername(any()) } returns expectedUserModel
                     coEvery { mockUserImageRepository.saveUserImage(any()) } just Runs
                     coEvery { mockUserImageRepository.updateUserImage(any()) } just Runs
 
-                    val response =
-                        withTestApplicationContext { httpClient ->
-                            httpClient.post(API_USER_IMAGE) {
-                                bearerAuth(tokenStringInTest)
-                                contentType(ContentType.MultiPart.FormData)
-                                setBody(createMultiPartFormDataContent(contentType, resourceName))
-                            }
+                    val response = withTestApplicationContext { httpClient ->
+                        httpClient.post(API_USER_IMAGE) {
+                            bearerAuth(tokenStringInTest)
+                            contentType(ContentType.MultiPart.FormData)
+                            setBody(createMultiPartFormDataContent(contentType, resourceName))
                         }
+                    }
 
                     Then("the response status should be Created") {
                         response.status shouldBe HttpStatusCode.Created
@@ -130,10 +130,9 @@ class UserImageRouteTest :
             }
 
             When("getting /user/image without authentication") {
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.get(API_USER_IMAGE)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.get(API_USER_IMAGE)
+                }
 
                 Then("the response status should be Unauthorized") {
                     response.status shouldBe HttpStatusCode.Unauthorized
@@ -145,10 +144,9 @@ class UserImageRouteTest :
                     mockUserRepository.findByUsername(any())
                 } returns userModelInTest.copy(userImage = null)
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.get(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.get(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
+                }
 
                 Then("the response status should be NotFound") {
                     response.status shouldBe HttpStatusCode.NotFound
@@ -162,10 +160,9 @@ class UserImageRouteTest :
             When("getting /user/image for user with an image") {
                 coEvery { mockUserRepository.findByUsername(any()) } returns userModelInTest
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.get(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.get(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
+                }
 
                 Then("the response status should be OK") {
                     response.status shouldBe HttpStatusCode.OK
@@ -187,10 +184,9 @@ class UserImageRouteTest :
             When("deleting /user/image for non-existing user") {
                 coEvery { mockUserRepository.findIdByUsername(any()) } returns null
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.delete(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.delete(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
+                }
 
                 Then("the response status should be NotFound") {
                     response.status shouldBe HttpStatusCode.NotFound
@@ -203,10 +199,9 @@ class UserImageRouteTest :
                 coEvery { mockUserRepository.findIdByUsername(any()) } returns userModelInTest.id
                 coEvery { mockUserImageRepository.deleteById(any()) } just Runs
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.delete(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.delete(API_USER_IMAGE) { bearerAuth(tokenStringInTest) }
+                }
 
                 Then("the response status should be NoContent") {
                     response.status shouldBe HttpStatusCode.NoContent

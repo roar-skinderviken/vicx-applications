@@ -48,6 +48,7 @@ object TestDb {
  *
  * @return [DataSource] that represent connection to the database.
  * */
+@Suppress("DestructuringDeclaration")
 fun Application.connectToPostgres(embedded: Boolean): DataSource =
     if (embedded) {
         install(FlywayPlugin) {
@@ -94,18 +95,17 @@ fun Application.connectToPostgres(embedded: Boolean): DataSource =
     } else {
         val schema = environment.config.property("postgres.schema").getString()
 
-        val hikariConfig =
-            HikariConfig().apply {
-                driverClassName = "org.postgresql.Driver"
-                jdbcUrl = environment.config.property("postgres.url").getString()
-                username = environment.config.property("postgres.user").getString()
-                password = environment.config.property("postgres.password").getString()
-                this.schema = schema
-                maximumPoolSize = 20
-                isAutoCommit = true
-                initializationFailTimeout = 5000
-                minimumIdle = 1
-            }
+        val hikariConfig = HikariConfig().apply {
+            driverClassName = "org.postgresql.Driver"
+            jdbcUrl = environment.config.property("postgres.url").getString()
+            username = environment.config.property("postgres.user").getString()
+            password = environment.config.property("postgres.password").getString()
+            this.schema = schema
+            maximumPoolSize = 10
+            isAutoCommit = true
+            initializationFailTimeout = 5000
+            minimumIdle = 1
+        }
 
         val hikariDataSource = HikariDataSource(hikariConfig)
 

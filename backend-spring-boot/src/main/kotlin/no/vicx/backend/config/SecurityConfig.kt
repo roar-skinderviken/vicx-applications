@@ -1,6 +1,8 @@
 package no.vicx.backend.config
 
 import jakarta.servlet.http.HttpServletRequest
+import no.vicx.backend.error.ProblemDetailAccessDeniedHandler
+import no.vicx.backend.error.ProblemDetailAuthenticationEntryPoint
 import no.vicx.backend.jwt.JwtUtils
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest
@@ -24,6 +26,7 @@ import org.springframework.security.oauth2.server.resource.introspection.OpaqueT
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import tools.jackson.databind.ObjectMapper
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -75,7 +78,11 @@ class SecurityConfig {
     fun securityFilterChain(
         http: HttpSecurity,
         tokenAuthenticationManagerResolver: AuthenticationManagerResolver<HttpServletRequest>,
+        objectMapper: ObjectMapper,
     ): SecurityFilterChain {
+        val problemDetailAuthenticationEntryPoint = ProblemDetailAuthenticationEntryPoint(objectMapper)
+        val problemDetailAccessDeniedHandler = ProblemDetailAccessDeniedHandler(objectMapper)
+
         http {
             sessionManagement {
                 sessionCreationPolicy = SessionCreationPolicy.STATELESS
@@ -99,8 +106,14 @@ class SecurityConfig {
                 authorize(HttpMethod.GET, "/stackoverflow/get-base-models", permitAll)
                 authorize(access = authenticated)
             }
+            exceptionHandling {
+                authenticationEntryPoint = problemDetailAuthenticationEntryPoint
+                accessDeniedHandler = problemDetailAccessDeniedHandler
+            }
             oauth2ResourceServer {
                 authenticationManagerResolver = tokenAuthenticationManagerResolver
+                authenticationEntryPoint = problemDetailAuthenticationEntryPoint
+                accessDeniedHandler = problemDetailAccessDeniedHandler
             }
         }
         return http.build()

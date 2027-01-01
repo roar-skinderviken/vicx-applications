@@ -9,7 +9,10 @@ import UpdateProfileImageForm from "@/app/user/dashboard/components/UpdateProfil
 import {extractUserOrSignOut} from "@/auth/tokenUtils"
 import {getSession} from "next-auth/react"
 import {FaPencilAlt} from "react-icons/fa"
+import {HelperText} from "flowbite-react"
+import {parseProblemDetails} from "@/utils/problemDetails"
 
+/** Displays profile details and editing controls for Vicx-managed users. */
 const ProfileCard = ({nonVicxUserInfo}: {
     nonVicxUserInfo?: {
         username: string
@@ -22,58 +25,73 @@ const ProfileCard = ({nonVicxUserInfo}: {
     const [isLoading, setIsLoading] = useState(false)
     const [userInfo, setUserInfo] = useState(nonVicxUserInfo)
     const [updateResult, setUpdateResult] = useState("")
+    const [apiError, setApiError] = useState<string>()
 
     const isVicxUser = !nonVicxUserInfo
 
     const handleOnCancel = () => setEditingField(null)
 
-    const handleOnUpdateSuccess = (message: string) => {
+    /** Clears errors, closes the editor, and refreshes the profile after an update. */
+    const handleOnUpdateSuccess = async (message: string) => {
         setUpdateResult(message)
+        setApiError(undefined)
         setEditingField(null)
-        loadUserFromBackend()
+        await loadUserFromBackend()
     }
 
+    /** Toggles the editor for a profile field and clears stale feedback. */
     const handleEditToggle = (field: string) => {
         setUpdateResult("")
+        setApiError(undefined)
         setEditingField(editingField === field ? null : field)
     }
 
+    /** Deletes the current profile image and displays any API error. */
     const deleteCurrentProfileImage = () => {
         setIsLoading(true)
+        setApiError(undefined)
         getSession()
             .then(extractUserOrSignOut)
             .then(() => fetch("/api/user/image", {method: "DELETE"}))
-            .then((response) => {
-                if (!response.ok) throw Error(response.statusText)
+            .then(async (response) => {
+                if (!response.ok) throw await response.json()
             })
             .then(() => {
                 setUpdateResult("Image successfully deleted")
-                loadUserFromBackend()
+                return loadUserFromBackend()
             })
+            .catch((error) => setApiError(parseProblemDetails(error).detail))
             .finally(() => setIsLoading(false))
     }
 
-    const loadUserFromBackend = () => {
+    /** Loads the current user's profile and displays any API error. */
+    const loadUserFromBackend = async () => {
         setIsLoading(true)
+        setApiError(undefined)
 
-        fetch("/api/user")
-            .then((response) => {
-                if (!response.ok) throw Error(response.statusText)
-                return response.json()
+        try {
+            const response = await fetch("/api/user")
+            if (!response.ok) {
+                setApiError(parseProblemDetails(await response.json()).detail)
+                return
+            }
+
+            const data = await response.json()
+            setUserInfo({
+                username: data.username,
+                name: data.name,
+                email: data.email,
+                image: data.hasImage ? `/api/user/image?timestamp=${Date.now()}` : undefined
             })
-            .then((data) => {
-                setUserInfo({
-                    username: data.username,
-                    name: data.name,
-                    email: data.email,
-                    image: data.hasImage ? `/api/user/image?timestamp=${Date.now()}` : undefined
-                })
-            })
-            .finally(() => setIsLoading(false))
+        } catch (error) {
+            setApiError(parseProblemDetails(error).detail)
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     useEffect(() => {
-        if (isVicxUser) loadUserFromBackend()
+        if (isVicxUser) void loadUserFromBackend()
     }, [isVicxUser])
 
     if (isLoading) return <Card className="max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl m-2 w-full">
@@ -82,10 +100,25 @@ const ProfileCard = ({nonVicxUserInfo}: {
         </div>
     </Card>
 
-    if (!userInfo) return <></>
+    if (!userInfo) {
+        if (!apiError) return <></>
+
+        return (
+            <Card className="max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl m-2 w-full">
+                <div role="alert">
+                    <HelperText color="failure">{apiError}</HelperText>
+                </div>
+            </Card>
+        )
+    }
 
     return (
         <Card className="max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl m-2 w-full">
+            {apiError && (
+                <div role="alert">
+                    <HelperText color="failure">{apiError}</HelperText>
+                </div>
+            )}
             <div className="flex flex-col items-center">
                 {editingField === "image"
                     ? <UpdateProfileImageForm

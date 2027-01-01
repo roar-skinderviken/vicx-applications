@@ -13,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
@@ -31,16 +32,29 @@ class UserControllerPatchTest(
             }
 
             When("performing patch request without required role") {
-                val resultActions =
-                    mockMvc.perform(
-                        patch("/api/user")
-                            .content("{}")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST_GITHUB),
-                    )
+                val resultActions = mockMvc.perform(
+                    patch("/api/user")
+                        .content("{}")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header(HttpHeaders.AUTHORIZATION, SecurityTestUtils.AUTH_HEADER_IN_TEST_GITHUB),
+                )
 
                 Then("expect Forbidden") {
                     resultActions.andExpect(status().isForbidden)
+                }
+            }
+
+            When("performing patch request with malformed JSON") {
+                val resultActions = mockMvc.perform(createValidCPatchRequest("{"))
+
+                Then("expect sanitized ProblemDetail") {
+                    resultActions
+                        .andExpect(status().isBadRequest)
+                        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                        .andExpect(jsonPath("$.status").value(400))
+                        .andExpect(jsonPath("$.title").value("Bad Request"))
+                        .andExpect(jsonPath("$.detail").value("The request contains invalid data"))
+                        .andExpect(jsonPath("$.instance").value("/api/user"))
                 }
             }
 
@@ -59,10 +73,9 @@ class UserControllerPatchTest(
             ) { userPatchVm ->
 
                 When("performing patch request with valid body: $userPatchVm") {
-                    val resultActions =
-                        mockMvc.perform(
-                            createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
-                        )
+                    val resultActions = mockMvc.perform(
+                        createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
+                    )
 
                     Then("expect OK") {
                         resultActions.andExpect(status().isOk)
@@ -79,22 +92,23 @@ class UserControllerPatchTest(
                 Row3(UserPatchVm(null, "a"), "email", "It must be a well-formed email address"),
             ) { userPatchVm, field, expectedError ->
                 When("performing invalid patch request: $userPatchVm $field") {
-                    val resultActions =
-                        mockMvc.perform(
-                            createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
-                        )
+                    val resultActions = mockMvc.perform(
+                        createValidCPatchRequest(objectMapper.writeValueAsString(userPatchVm)),
+                    )
 
                     Then("expect BadRequest and validation error") {
                         resultActions
                             .andExpect(status().isBadRequest)
+                            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                            .andExpect(jsonPath("$.detail").value("Validation failed"))
                             .andExpect(jsonPath("$.validationErrors.$field").value(expectedError))
                     }
                 }
             }
         }
     }) {
-    companion object {
-        private fun createValidCPatchRequest(content: String) =
+    private companion object {
+        fun createValidCPatchRequest(content: String) =
             patch("/api/user")
                 .content(content)
                 .contentType(MediaType.APPLICATION_JSON)

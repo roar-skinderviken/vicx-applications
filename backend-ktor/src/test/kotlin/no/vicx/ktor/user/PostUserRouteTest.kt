@@ -20,7 +20,7 @@ import io.mockk.called
 import io.mockk.coEvery
 import io.mockk.coVerify
 import no.vicx.ktor.RouteTestBase
-import no.vicx.ktor.error.ApiError
+import no.vicx.ktor.error.ApiProblemDetail
 import no.vicx.ktor.plugins.VALIDATION_ERROR
 import no.vicx.ktor.user.UserTestConstants.API_USER
 import no.vicx.ktor.user.vm.CreateUserVm
@@ -45,13 +45,12 @@ class PostUserRouteTest :
             When("posting to /api/user with invalid reCAPTCHA token") {
                 coEvery { mockRecaptchaClient.verifyToken(any()) } returns false
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.post(API_USER) {
-                            contentType(ContentType.MultiPart.FormData)
-                            setBody(createMultiPartFormDataContent(validCreateUserVm()))
-                        }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.post(API_USER) {
+                        contentType(ContentType.MultiPart.FormData)
+                        setBody(createMultiPartFormDataContent(validCreateUserVm()))
                     }
+                }
 
                 Then("the response status should be BadRequest") {
                     response.status shouldBe HttpStatusCode.BadRequest
@@ -59,9 +58,9 @@ class PostUserRouteTest :
                     coVerify { mockUserRepository wasNot called }
                 }
 
-                And("the response body should contain an ApiError with invalid-reCAPTCHA-token error") {
+                And("the response body should contain a reCAPTCHA validation problem detail") {
                     assertValidationError(
-                        response.body<ApiError>(),
+                        response.body<ApiProblemDetail>(),
                         "recaptchaToken",
                         "recaptchaToken is invalid. Please wait to token expires and try again",
                     )
@@ -73,13 +72,12 @@ class PostUserRouteTest :
                     mockUserRepository.findIdByUsername(any())
                 } returns userModelInTest.id
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.post(API_USER) {
-                            contentType(ContentType.MultiPart.FormData)
-                            setBody(createMultiPartFormDataContent(validCreateUserVm()))
-                        }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.post(API_USER) {
+                        contentType(ContentType.MultiPart.FormData)
+                        setBody(createMultiPartFormDataContent(validCreateUserVm()))
                     }
+                }
 
                 Then("the response status should be BadRequest") {
                     response.status shouldBe HttpStatusCode.BadRequest
@@ -87,9 +85,9 @@ class PostUserRouteTest :
                     coVerify(exactly = 0) { mockUserRepository.createUser(any()) }
                 }
 
-                And("the response body should contain an ApiError with duplicate-user error") {
+                And("the response body should contain a duplicate-user validation problem detail") {
                     assertValidationError(
-                        response.body<ApiError>(),
+                        response.body<ApiProblemDetail>(),
                         "username",
                         "Username is already in use",
                     )
@@ -103,18 +101,17 @@ class PostUserRouteTest :
                         VALID_BCRYPT_PASSWORD,
                     )
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.post(API_USER) {
-                            contentType(ContentType.MultiPart.FormData)
-                            setBody(
-                                createMultiPartFormDataContent(
-                                    validCreateUserVm(),
-                                    PNG_CONTENT_TYPE to PNG_RESOURCE_NAME,
-                                ),
-                            )
-                        }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.post(API_USER) {
+                        contentType(ContentType.MultiPart.FormData)
+                        setBody(
+                            createMultiPartFormDataContent(
+                                validCreateUserVm(),
+                                PNG_CONTENT_TYPE to PNG_RESOURCE_NAME,
+                            ),
+                        )
                     }
+                }
 
                 Then("the response status should be OK") {
                     response.status shouldBe HttpStatusCode.OK
@@ -352,13 +349,12 @@ class PostUserRouteTest :
             ) { createUserVm, imageInfo, field, expectedValidationError ->
 
                 When("posting to /api/user with invalid $field: $createUserVm, $imageInfo") {
-                    val response =
-                        withTestApplicationContext { httpClient ->
-                            httpClient.post(API_USER) {
-                                contentType(ContentType.MultiPart.FormData)
-                                setBody(createMultiPartFormDataContent(createUserVm, imageInfo))
-                            }
+                    val response = withTestApplicationContext { httpClient ->
+                        httpClient.post(API_USER) {
+                            contentType(ContentType.MultiPart.FormData)
+                            setBody(createMultiPartFormDataContent(createUserVm, imageInfo))
                         }
+                    }
 
                     Then("the response status should be BadRequest") {
                         response.status shouldBe HttpStatusCode.BadRequest
@@ -369,8 +365,8 @@ class PostUserRouteTest :
                         }
                     }
 
-                    And("the response body should contain an ApiError with expected validation errors") {
-                        assertValidationError(response.body<ApiError>(), field, expectedValidationError)
+                    And("the response body should contain a validation problem detail") {
+                        assertValidationError(response.body<ApiProblemDetail>(), field, expectedValidationError)
                     }
                 }
             }
@@ -387,14 +383,16 @@ class PostUserRouteTest :
             )
 
         fun assertValidationError(
-            apiError: ApiError,
+            problem: ApiProblemDetail,
             expectedFieldName: String,
             expectedError: String,
         ) {
-            assertSoftly(apiError) {
+            assertSoftly(problem) {
                 status shouldBe HttpStatusCode.BadRequest.value
-                url shouldBe API_USER
-                message shouldBe VALIDATION_ERROR
+                type shouldBe "about:blank"
+                title shouldBe "Bad Request"
+                instance shouldBe API_USER
+                detail shouldBe VALIDATION_ERROR
                 validationErrors shouldBe mapOf(expectedFieldName to expectedError)
             }
         }

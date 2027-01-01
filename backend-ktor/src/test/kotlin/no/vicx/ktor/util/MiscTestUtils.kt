@@ -6,7 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.ktor.http.HttpStatusCode
 import no.vicx.ktor.db.model.UserImage
 import no.vicx.ktor.db.model.VicxUser
-import no.vicx.ktor.error.ApiError
+import no.vicx.ktor.error.ApiProblemDetail
 import no.vicx.ktor.plugins.VALIDATION_ERROR
 import no.vicx.ktor.util.SecurityTestUtils.USERNAME_IN_TEST
 import java.time.Duration
@@ -29,22 +29,20 @@ object MiscTestUtils {
         this
             .shouldBeWithin(Duration.ofSeconds(5), expected)
 
-    val userImageModelInTest =
-        UserImage(
-            id = 1L,
-            contentType = PNG_CONTENT_TYPE,
-            imageData = getResourceAsByteArray("/$PNG_RESOURCE_NAME"),
-        )
+    val userImageModelInTest = UserImage(
+        id = 1L,
+        contentType = PNG_CONTENT_TYPE,
+        imageData = getResourceAsByteArray("/$PNG_RESOURCE_NAME"),
+    )
 
-    val userModelInTest =
-        VicxUser(
-            id = 1L,
-            username = USERNAME_IN_TEST,
-            name = "~name~",
-            password = VALID_BCRYPT_PASSWORD,
-            email = "john.doe@example.com",
-            userImage = userImageModelInTest,
-        )
+    val userModelInTest = VicxUser(
+        id = 1L,
+        username = USERNAME_IN_TEST,
+        name = "~name~",
+        password = VALID_BCRYPT_PASSWORD,
+        email = "john.doe@example.com",
+        userImage = userImageModelInTest,
+    )
 
     fun getResourceAsByteArray(path: String): ByteArray {
         val resourceAsStream = javaClass.getResourceAsStream(path)
@@ -53,14 +51,16 @@ object MiscTestUtils {
     }
 
     fun assertValidationErrors(
-        apiError: ApiError,
-        expectedUrl: String,
+        problem: ApiProblemDetail,
+        expectedInstance: String,
         expectedValidationErrors: Map<String, String>,
     ) {
-        assertSoftly(apiError) {
+        assertSoftly(problem) {
+            type shouldBe "about:blank"
+            title shouldBe "Bad Request"
             status shouldBe HttpStatusCode.BadRequest.value
-            url shouldBe expectedUrl
-            message shouldBe VALIDATION_ERROR
+            detail shouldBe VALIDATION_ERROR
+            instance shouldBe expectedInstance
             validationErrors shouldBe expectedValidationErrors
         }
     }

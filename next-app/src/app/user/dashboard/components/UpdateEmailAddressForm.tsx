@@ -3,9 +3,10 @@
 import {emailAddressSchema} from "@/utils/yupSharedSchemas"
 import UpdateForm from "@/app/user/dashboard/components/UpdateForm"
 
+/** Renders the email form and forwards completion to its caller. */
 const UpdateEmailAddressForm = ({currentEmailAddress, onUpdateSuccess, onCancel}: {
     currentEmailAddress: string
-    onUpdateSuccess: (message: string) => void
+    onUpdateSuccess: (message: string) => void | Promise<void>
     onCancel: () => void
 }) => {
     return <UpdateForm

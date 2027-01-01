@@ -1,5 +1,10 @@
 root = true
 
 [*.{kt,kts}]
+max_line_length = 180
+ij_kotlin_assignment_wrap = off
+ij_kotlin_call_parameters_wrap = off
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_multiline-expression-wrapping = disabled
 ktlint_standard_when-entry-bracing = disabled
 ktlint_standard_blank-line-between-when-conditions = disabled

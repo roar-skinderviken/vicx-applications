@@ -14,24 +14,22 @@ import kotlin.time.Duration.Companion.seconds
 suspend fun Application.configureHealth() {
     val dataSource: DataSource = dependencies.resolve()
 
-    val livenessChecks =
-        HealthCheckRegistry(Dispatchers.Default) {
-            // detects if threads are mutually blocked on each other's locks
-            register(
-                check = ThreadDeadlockHealthCheck(),
-                initialDelay = 1.seconds,
-                checkInterval = 10.seconds,
-            )
-        }
+    val livenessChecks = HealthCheckRegistry(Dispatchers.Default) {
+        // detects if threads are mutually blocked on each other's locks
+        register(
+            check = ThreadDeadlockHealthCheck(),
+            initialDelay = 1.seconds,
+            checkInterval = 10.seconds,
+        )
+    }
 
-    val readinessChecks =
-        HealthCheckRegistry(Dispatchers.Default) {
-            register(
-                check = DatabaseConnectionHealthCheck(dataSource),
-                initialDelay = 1.seconds,
-                checkInterval = 10.seconds,
-            )
-        }
+    val readinessChecks = HealthCheckRegistry(Dispatchers.Default) {
+        register(
+            check = DatabaseConnectionHealthCheck(dataSource),
+            initialDelay = 1.seconds,
+            checkInterval = 10.seconds,
+        )
+    }
 
     install(Cohort) {
         healthcheck("/liveness", livenessChecks)

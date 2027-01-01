@@ -14,6 +14,7 @@ import no.vicx.backend.user.vm.UserPatchVm
 import no.vicx.backend.user.vm.UserVm
 import no.vicx.backend.user.vm.UserVm.Companion.fromVicxUser
 import org.springframework.http.MediaType
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.validation.annotation.Validated
@@ -50,11 +51,25 @@ class UserController(
                         ),
                     ),
             ),
-            ApiResponse(responseCode = "400", description = "Invalid input data", content = [Content()]),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid input data. Validation failures include a validationErrors extension.",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
             ApiResponse(
                 responseCode = "500",
                 description = "Server error",
-                content = [Content()],
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
             ),
         ],
     )
@@ -71,7 +86,10 @@ class UserController(
         @Parameter(description = "Profile image")
         @ProfileImage image: MultipartFile?,
     ): ResponseEntity<String> {
-        userService.createUser(createUserVm, image)
+        userService.createUser(
+            createUserVm = createUserVm,
+            image = image,
+        )
 
         return ResponseEntity
             .created(URI.create("/api/user"))
@@ -97,14 +115,33 @@ class UserController(
             ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
             ),
             ApiResponse(
                 responseCode = "403",
                 description = "Access denied",
-                content = [Content()],
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
             ),
-            ApiResponse(responseCode = "404", description = "User not found", content = [Content()]),
+            ApiResponse(
+                responseCode = "404",
+                description = "User not found",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -125,18 +162,46 @@ class UserController(
                     ),
                 ],
             ),
-            ApiResponse(responseCode = "400", description = "Invalid input data", content = [Content()]),
+            ApiResponse(
+                responseCode = "400",
+                description = "Invalid input data. Validation failures include a validationErrors extension.",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
             ApiResponse(
                 responseCode = "401",
                 description = "User not authenticated",
-                content = [Content()],
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
             ),
             ApiResponse(
                 responseCode = "403",
                 description = "Access denied",
-                content = [Content()],
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
             ),
-            ApiResponse(responseCode = "404", description = "User not found", content = [Content()]),
+            ApiResponse(
+                responseCode = "404",
+                description = "User not found",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                        schema = Schema(implementation = ProblemDetail::class),
+                    ),
+                ],
+            ),
         ],
     )
     @PatchMapping(consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.TEXT_PLAIN_VALUE])
@@ -147,7 +212,10 @@ class UserController(
         body: UserPatchVm,
         authentication: Authentication,
     ): ResponseEntity<String> {
-        userService.updateUser(body, authentication.name)
+        userService.updateUser(
+            requestVm = body,
+            username = authentication.name,
+        )
         return ResponseEntity.ok(USER_UPDATE_BODY_TEXT)
     }
 

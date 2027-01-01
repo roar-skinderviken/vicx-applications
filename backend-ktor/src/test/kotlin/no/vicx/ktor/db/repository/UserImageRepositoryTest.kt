@@ -26,24 +26,22 @@ class UserImageRepositoryTest :
             }
 
             When("saving a valid user image") {
-                val userInTest =
-                    transaction {
-                        VicxUserEntity
-                            .new {
-                                username = userModelInTest.username
-                                name = userModelInTest.name
-                                email = userModelInTest.email
-                                password = userModelInTest.password
-                            }.toModel()
-                    }
+                val userInTest = transaction {
+                    VicxUserEntity
+                        .new {
+                            username = userModelInTest.username
+                            name = userModelInTest.name
+                            email = userModelInTest.email
+                            password = userModelInTest.password
+                        }.toModel()
+                }
 
                 sut.saveUserImage(userImageModelInTest)
 
                 Then("it should save the user with user image in db") {
-                    val userInDb =
-                        transaction {
-                            VicxUserEntity[userInTest.id].toModel()
-                        }
+                    val userInDb = transaction {
+                        VicxUserEntity[userInTest.id].toModel()
+                    }
 
                     assertSoftly(userInDb.userImage.shouldNotBeNull()) {
                         id shouldBe userInTest.id
@@ -56,23 +54,21 @@ class UserImageRepositoryTest :
             When("updating user image") {
                 val expectedImageData = getResourceAsByteArray("/$JPEG_RESOURCE_NAME")
 
-                val userIdInTest =
-                    transaction {
-                        val userId =
-                            VicxUserEntity
-                                .new {
-                                    username = userModelInTest.username
-                                    name = userModelInTest.name
-                                    email = userModelInTest.email
-                                    password = userModelInTest.password
-                                }.id.value
+                val userIdInTest = transaction {
+                    val userId = VicxUserEntity
+                        .new {
+                            username = userModelInTest.username
+                            name = userModelInTest.name
+                            email = userModelInTest.email
+                            password = userModelInTest.password
+                        }.id.value
 
-                        UserImageEntity.new(userId) {
-                            this.contentType = userImageModelInTest.contentType
-                            this.imageData = userImageModelInTest.imageData
-                        }
-                        userId
+                    UserImageEntity.new(userId) {
+                        this.contentType = userImageModelInTest.contentType
+                        this.imageData = userImageModelInTest.imageData
                     }
+                    userId
+                }
 
                 sut.updateUserImage(
                     userImageModelInTest.copy(
@@ -82,10 +78,9 @@ class UserImageRepositoryTest :
                 )
 
                 Then("it should update the user image in db") {
-                    val userInDb =
-                        transaction {
-                            VicxUserEntity[userIdInTest].toModel()
-                        }
+                    val userInDb = transaction {
+                        VicxUserEntity[userIdInTest].toModel()
+                    }
 
                     assertSoftly(userInDb.userImage.shouldNotBeNull()) {
                         id shouldBe userIdInTest
@@ -96,23 +91,21 @@ class UserImageRepositoryTest :
             }
 
             When("deleting user image") {
-                val userIdInTest =
-                    transaction {
-                        val userId =
-                            VicxUserEntity
-                                .new {
-                                    username = userModelInTest.username
-                                    name = userModelInTest.name
-                                    email = userModelInTest.email
-                                    password = userModelInTest.password
-                                }.id.value
+                val userIdInTest = transaction {
+                    val userId = VicxUserEntity
+                        .new {
+                            username = userModelInTest.username
+                            name = userModelInTest.name
+                            email = userModelInTest.email
+                            password = userModelInTest.password
+                        }.id.value
 
-                        UserImageEntity.new(userId) {
-                            this.contentType = userImageModelInTest.contentType
-                            this.imageData = userImageModelInTest.imageData
-                        }
-                        userId
+                    UserImageEntity.new(userId) {
+                        this.contentType = userImageModelInTest.contentType
+                        this.imageData = userImageModelInTest.imageData
                     }
+                    userId
+                }
 
                 sut.deleteById(userIdInTest)
 

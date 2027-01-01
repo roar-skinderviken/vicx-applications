@@ -13,18 +13,16 @@ import kotlin.time.toJavaDuration
 
 fun Application.configureOldCalcEntryCleanup() {
     val log = LoggerFactory.getLogger("RemoveOldCalcEntriesTask")
-    val rate: Duration =
-        Duration.parse(
-            environment.config
-                .property("calculator.rate")
-                .getString(),
-        )
-    val maxAge: Duration =
-        Duration.parse(
-            environment.config
-                .property("calculator.max-age")
-                .getString(),
-        )
+    val rate = Duration.parse(
+        environment.config
+            .property("calculator.rate")
+            .getString(),
+    )
+    val maxAge = Duration.parse(
+        environment.config
+            .property("calculator.max-age")
+            .getString(),
+    )
 
     launch {
         val calculatorRepository: CalculatorRepository = dependencies.resolve()

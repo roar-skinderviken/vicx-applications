@@ -20,14 +20,13 @@ data class CreateUserVm(
     fun toDbModel(
         encryptedPassword: String,
         userImage: UserImage? = null,
-    ): VicxUser =
-        VicxUser(
-            username = username,
-            password = encryptedPassword,
-            name = name,
-            email = email,
-            userImage = userImage,
-        )
+    ) = VicxUser(
+        username = username,
+        password = encryptedPassword,
+        name = name,
+        email = email,
+        userImage = userImage,
+    )
 
     fun validate(): ValidationResult {
         val validationErrors = mutableListOf<String>()

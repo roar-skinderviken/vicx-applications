@@ -18,9 +18,8 @@ class CalculatorMutation(
         ids: List<Int>,
         environment: DataFetchingEnvironment,
     ): Boolean {
-        val jwtPrincipal =
-            environment.graphQlContext.get<JWTPrincipal>(JWT_PRINCIPAL_KEY)
-                ?: throw SecurityException("Unauthorized")
+        val jwtPrincipal = environment.graphQlContext.get<JWTPrincipal>(JWT_PRINCIPAL_KEY)
+            ?: throw SecurityException("Unauthorized")
 
         val username = jwtPrincipal.subject ?: error("Subject is null")
 

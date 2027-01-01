@@ -17,10 +17,9 @@ class EsportRouteTest :
             When("retrieving esport matches from /api/esport") {
                 coEvery { mockEsportService.getMatches() } returns expectedEsportVm
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        httpClient.get(API_ESPORT)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.get(API_ESPORT)
+                }
 
                 Then("the response status should be OK") {
                     response.status shouldBe HttpStatusCode.OK
@@ -33,10 +32,9 @@ class EsportRouteTest :
         }
     }) {
     companion object {
-        val expectedEsportVm =
-            EsportVm(
-                createMatches(MatchType.RUNNING),
-                createMatches(MatchType.UPCOMING),
-            )
+        val expectedEsportVm = EsportVm(
+            createMatches(MatchType.RUNNING),
+            createMatches(MatchType.UPCOMING),
+        )
     }
 }

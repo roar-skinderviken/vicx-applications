@@ -19,7 +19,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.just
 import no.vicx.ktor.RouteTestBase
-import no.vicx.ktor.error.ApiError
+import no.vicx.ktor.error.ApiProblemDetail
 import no.vicx.ktor.user.UserTestConstants.API_USER
 import no.vicx.ktor.user.vm.UserPatchVm
 import no.vicx.ktor.util.MiscTestUtils.assertValidationErrors
@@ -31,10 +31,9 @@ class PatchUserRouteTest :
     RouteTestBase({
         Given("a mocked environment for testing") {
             When("patching /api/user without authentication") {
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, userPatchVm, false)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, userPatchVm, false)
+                }
 
                 Then("the response status should be Unauthorized") {
                     response.status shouldBe HttpStatusCode.Unauthorized
@@ -47,10 +46,9 @@ class PatchUserRouteTest :
                 coEvery { mockUserRepository.findByUsername(USERNAME_IN_TEST) } returns userModelInTest
                 coEvery { mockUserRepository.updateUser(any(), any(), any(), any()) } just Runs
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, userPatchVm)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, userPatchVm)
+                }
 
                 Then("the response status should be OK") {
                     response.status shouldBe HttpStatusCode.OK
@@ -74,10 +72,9 @@ class PatchUserRouteTest :
             When("patching /api/user with authentication when user does not exist") {
                 coEvery { mockUserRepository.findByUsername(any()) } returns null
 
-                val response =
-                    withTestApplicationContext { httpClient ->
-                        performPatchRequest(httpClient, userPatchVm)
-                    }
+                val response = withTestApplicationContext { httpClient ->
+                    performPatchRequest(httpClient, userPatchVm)
+                }
 
                 Then("the response status should be NotFound") {
                     response.status shouldBe HttpStatusCode.NotFound
@@ -86,8 +83,8 @@ class PatchUserRouteTest :
                     coVerify(exactly = 0) { mockUserRepository.updateUser(any(), any(), any(), any()) }
                 }
 
-                And("the response body should contain an ApiError with user-not-found error") {
-                    response.body<ApiError>().message shouldBe "User $USERNAME_IN_TEST not found"
+                And("the response body should contain a not-found problem detail") {
+                    response.body<ApiProblemDetail>().detail shouldBe "Resource not found"
                 }
             }
 
@@ -149,10 +146,9 @@ class PatchUserRouteTest :
                 When("patching /api/user with invalid input: $description") {
                     coEvery { mockUserRepository.findByUsername(any()) } returns null
 
-                    val response =
-                        withTestApplicationContext { httpClient ->
-                            performPatchRequest(httpClient, patchVm)
-                        }
+                    val response = withTestApplicationContext { httpClient ->
+                        performPatchRequest(httpClient, patchVm)
+                    }
 
                     Then("the response status should be BadRequest") {
                         response.status shouldBe HttpStatusCode.BadRequest
@@ -160,9 +156,9 @@ class PatchUserRouteTest :
                         coVerify { mockUserRepository wasNot called }
                     }
 
-                    And("the response body should contain an ApiError with expected validation error(s)") {
+                    And("the response body should contain a validation problem detail") {
                         localAssertValidationErrors(
-                            apiError = response.body<ApiError>(),
+                            problem = response.body<ApiProblemDetail>(),
                             expectedValidationErrors = expectedValidationErrors,
                         )
                     }
@@ -182,15 +178,14 @@ class PatchUserRouteTest :
                 setBody<UserPatchVm>(body)
             }
 
-        val userPatchVm =
-            UserPatchVm(
-                userModelInTest.name,
-                userModelInTest.email,
-            )
+        val userPatchVm = UserPatchVm(
+            userModelInTest.name,
+            userModelInTest.email,
+        )
 
         fun localAssertValidationErrors(
-            apiError: ApiError,
+            problem: ApiProblemDetail,
             expectedValidationErrors: Map<String, String>,
-        ) = assertValidationErrors(apiError, API_USER, expectedValidationErrors)
+        ) = assertValidationErrors(problem, API_USER, expectedValidationErrors)
     }
 }

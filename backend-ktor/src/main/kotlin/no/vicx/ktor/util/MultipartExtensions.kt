@@ -32,15 +32,17 @@ suspend fun MultiPartData.extractFormItemsAndFileItem(
     }
 
     if (userCallback != null) {
-        val createUserVm =
-            CreateUserVm(
-                username = capturedFormItems[USERNAME_PART].orEmpty(),
-                name = capturedFormItems[NAME_PART].orEmpty(),
-                email = capturedFormItems[EMAIL_PART].orEmpty(),
-                password = capturedFormItems[PASSWORD_PART].orEmpty(),
-                recaptchaToken = capturedFormItems[RECAPTCHA_PART].orEmpty(),
-            )
+        val createUserVm = CreateUserVm(
+            username = capturedFormItems[USERNAME_PART].orEmpty(),
+            name = capturedFormItems[NAME_PART].orEmpty(),
+            email = capturedFormItems[EMAIL_PART].orEmpty(),
+            password = capturedFormItems[PASSWORD_PART].orEmpty(),
+            recaptchaToken = capturedFormItems[RECAPTCHA_PART].orEmpty(),
+        )
 
-        userCallback(createUserVm.validate(), createUserVm)
+        userCallback(
+            createUserVm.validate(),
+            createUserVm,
+        )
     }
 }

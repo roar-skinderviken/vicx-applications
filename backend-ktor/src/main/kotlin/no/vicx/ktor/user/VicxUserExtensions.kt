@@ -5,8 +5,8 @@ import no.vicx.ktor.user.vm.UserVm
 
 fun VicxUser.toViewModel() =
     UserVm(
-        username,
-        name,
-        email,
-        userImage != null,
+        username = username,
+        name = name,
+        email = email,
+        hasImage = userImage != null,
     )

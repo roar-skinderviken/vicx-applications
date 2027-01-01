@@ -17,10 +17,9 @@ fun Application.configureSecurity() {
     val jwtRealm = environment.config.property("jwt.realm").getString()
     val jwtJwks = "$jwtIssuer/oauth2/jwks"
 
-    val jwkProvider: JwkProvider =
-        JwkProviderBuilder(URI(jwtJwks).toURL())
-            .cached(10, 24, TimeUnit.HOURS) // Cache up to 10 JWKs for 24 hours
-            .build()
+    val jwkProvider: JwkProvider = JwkProviderBuilder(URI(jwtJwks).toURL())
+        .cached(10, 24, TimeUnit.HOURS) // Cache up to 10 JWKs for 24 hours
+        .build()
 
     authentication {
         jwt {
@@ -38,8 +37,9 @@ fun Application.configureSecurity() {
 //                    null
             }
 
-            challenge { _, _ ->
+            challenge { defaultScheme, realm ->
                 logger.warn("Some error occurred")
+                call.respondAuthenticationProblem(defaultScheme, realm)
             }
         }
     }

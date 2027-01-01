@@ -10,13 +10,12 @@ import tools.jackson.module.kotlin.readValue
 class MapperTest :
     BehaviorSpec({
 
-        val mapper =
-            JsonMapper
-                .builder()
-                .polymorphicTypeValidator(VicxPolymorphicTypeValidator())
-                .annotationIntrospector(GlobalTypeInfoIntrospector())
-                .addModule(KotlinModule.Builder().build())
-                .build()
+        val mapper = JsonMapper
+            .builder()
+            .polymorphicTypeValidator(VicxPolymorphicTypeValidator())
+            .annotationIntrospector(GlobalTypeInfoIntrospector())
+            .addModule(KotlinModule.Builder().build())
+            .build()
 
         Given("add operation") {
             val add = CalculatorOperation.Add(1, 2, CalculatorOperation.MySecondLevelType.Foo("Hello"))

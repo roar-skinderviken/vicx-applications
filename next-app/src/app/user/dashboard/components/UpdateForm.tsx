@@ -5,10 +5,11 @@ import {DefaultValues, FormProvider, useForm, useWatch} from "react-hook-form"
 import {yupResolver} from "@hookform/resolvers/yup"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
 import ValidatedTextInput from "@/components/ValidatedTextInput"
-import {Card, Button} from "flowbite-react"
+import {Card, Button, HelperText} from "flowbite-react"
 import {getSession} from "next-auth/react"
 import {extractUserOrSignOut} from "@/auth/tokenUtils"
 import * as yup from "yup"
+import {parseProblemDetails} from "@/utils/problemDetails"
 
 type UpdateFormProps<T extends yup.AnyObjectSchema> = {
     schema: T
@@ -20,12 +21,13 @@ type UpdateFormProps<T extends yup.AnyObjectSchema> = {
     }>
     endpoint: string
     cardTitle?: string
-    onUpdateSuccess?: (message: string) => void
+    onUpdateSuccess?: (message: string) => void | Promise<void>
     onCancel?: () => void
     resetFormAfterSubmit?: boolean
     showSuccessMessage?: boolean
 }
 
+/** Renders a schema-driven update form with field-level and API error feedback. */
 const UpdateForm = <T extends yup.AnyObjectSchema>({
                                                        schema,
                                                        defaultValues,
@@ -40,6 +42,7 @@ const UpdateForm = <T extends yup.AnyObjectSchema>({
     const [isLoading, setIsLoading] = useState(false)
     const [result, setResult] = useState<string>()
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>()
+    const [apiError, setApiError] = useState<string>()
 
     const methods = useForm<yup.InferType<T>>({
         resolver: yupResolver(schema),
@@ -60,13 +63,17 @@ const UpdateForm = <T extends yup.AnyObjectSchema>({
     useEffect(() => {
         if (JSON.stringify(watchedValues) !== JSON.stringify(prevWatchedValuesRef.current)) {
             setValidationErrors(undefined)
+            setApiError(undefined)
             prevWatchedValuesRef.current = watchedValues
         }
     }, [watchedValues])
 
+    /** Submits the form and maps Problem Details into field or API feedback. */
     const onSubmit = async (formData: yup.InferType<T>) => {
         setIsLoading(true)
         setResult(undefined)
+        setValidationErrors(undefined)
+        setApiError(undefined)
 
         getSession()
             .then(extractUserOrSignOut)
@@ -81,16 +88,19 @@ const UpdateForm = <T extends yup.AnyObjectSchema>({
                 if (!response.ok) throw await response.json()
                 return response.text()
             })
-            .then((data) => {
+            .then(async (data) => {
                 if (onUpdateSuccess) {
-                    onUpdateSuccess(data)
+                    await onUpdateSuccess(data)
                 } else {
                     setResult(data)
                 }
                 if (resetFormAfterSubmit) methods.reset(defaultValues)
             })
             .catch((error) => {
-                if (error.validationErrors) setValidationErrors(error.validationErrors)
+                const problem = parseProblemDetails(error)
+                const hasValidationErrors = Object.keys(problem.validationErrors).length > 0
+                setValidationErrors(hasValidationErrors ? problem.validationErrors : undefined)
+                setApiError(hasValidationErrors ? undefined : problem.detail)
             })
             .finally(() => setIsLoading(false))
     }
@@ -111,6 +121,11 @@ const UpdateForm = <T extends yup.AnyObjectSchema>({
             {cardTitle && <h5 className="text-2xl tracking-tight text-gray-900 dark:text-white">{cardTitle}</h5>}
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+                    {apiError && (
+                        <div role="alert">
+                            <HelperText color="failure">{apiError}</HelperText>
+                        </div>
+                    )}
                     {fields.map((field) => (
                         <ValidatedTextInput
                             key={String(field.name)}

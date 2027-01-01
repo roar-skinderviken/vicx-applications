@@ -1,9 +1,9 @@
-import {act, render, screen} from "@testing-library/react"
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react"
 import {changeInputValueByInput} from "@/testUtils"
 import {
     callsOnCancelTest, callsOnUpdateSuccessTest,
-    displaysBackendValidationErrorTest, displaysSpinnerTest, mockOnCancel, mockOnUpdateSuccess,
-    userLogoutTest
+    displaysBackendValidationErrorTest, displaysSpinnerTest, mockGetSession, mockOnCancel, mockOnUpdateSuccess,
+    userLogoutTest, validSession
 } from "@/app/user/dashboard/components/updateFormTestUtils"
 import UpdateEmailAddressForm from "@/app/user/dashboard/components/UpdateEmailAddressForm"
 
@@ -82,6 +82,26 @@ describe("UpdateEmailAddressForm", () => {
 
         it("displays backend validation error when errors", async () =>
             await displaysBackendValidationErrorTest())
+
+        it("displays the detail from a ProblemDetail response", async () => {
+            const detail = "The profile service is temporarily unavailable"
+            mockGetSession.mockResolvedValueOnce(validSession)
+            fetchMock.mockResponseOnce(
+                JSON.stringify({
+                    type: "about:blank",
+                    title: "Service Unavailable",
+                    status: 503,
+                    detail
+                }),
+                {status: 503}
+            )
+
+            await act(() => fireEvent.click(screen.getByRole("button", {name: "Save"})))
+
+            await waitFor(() =>
+                expect(screen.getByRole("alert")).toHaveTextContent(detail)
+            )
+        })
 
         it("displays spinner when data is loading", async () =>
             await displaysSpinnerTest())

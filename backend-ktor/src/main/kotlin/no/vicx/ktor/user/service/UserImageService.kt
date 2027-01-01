@@ -23,10 +23,10 @@ class UserImageService(
         userImageModel: UserImage,
         username: String,
     ) {
-        val user = userService.getUserByUserName(username)
-        val userImageModelWithId = userImageModel.copy(id = user.id)
+        (val id, val userImage) = userService.getUserByUserName(username)
+        val userImageModelWithId = userImageModel.copy(id = id)
 
-        if (user.userImage == null) {
+        if (userImage == null) {
             userImageRepository.saveUserImage(userImageModelWithId)
         } else {
             userImageRepository.updateUserImage(userImageModelWithId)
