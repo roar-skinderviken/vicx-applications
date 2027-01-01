@@ -38,12 +38,45 @@ class GitHubUserFetcherTest(
                     grantedScopes shouldBe "repo, user"
 
                     assertSoftly(user) {
-                        id shouldBe "12345"
+                        id shouldBe 12345L
                         login shouldBe "john-doe"
                         name shouldBe "John Doe"
                         email shouldBe "john.doe@example.com"
                         avatarUrl shouldBe "https://example.com/avatar.jpg"
                     }
+                }
+            }
+        }
+
+        Given("en GitHub-bruker uten offentlig navn og e-post") {
+            mockServer
+                .expect(requestTo(GitHubUserFetcher.GITHUB_USER_URL))
+                .andRespond(createResponseCreator(NULLABLE_PROFILE_FIELDS_BODY, true))
+
+            When("fetchUser validerer brukeren") {
+                val result = sut.fetchUser("~valid-token~")
+
+                Then("login godtas selv om valgfrie profilfelter er null") {
+                    result.user.login shouldBe "john-doe"
+                    result.user.name shouldBe null
+                    result.user.email shouldBe null
+                }
+            }
+        }
+
+        Given("GitHub-respons uten obligatorisk id") {
+            mockServer
+                .expect(requestTo(GitHubUserFetcher.GITHUB_USER_URL))
+                .andRespond(createResponseCreator(MISSING_ID_BODY, true))
+
+            When("fetchUser deserialiserer responsen") {
+                val thrown =
+                    shouldThrow<IllegalStateException> {
+                        sut.fetchUser("~valid-token~")
+                    }
+
+                Then("responsen avvises i stedet for å få en standard-id") {
+                    (thrown.message?.startsWith("Failed to fetch user: ") shouldBe true)
                 }
             }
         }
@@ -85,7 +118,6 @@ class GitHubUserFetcherTest(
             }
 
             forAll(
-                Row4("Empty JSON object response", "{}", true, "User is empty"),
                 // Funker ikke med SB 4 Row4("JSON object with null field", "{\"id\": null}", true, "User is empty"),
                 Row4("Empty response string", "", true, "User is null"),
                 Row4("Valid body without scopes header", SUCCESS_BODY, false, "No scopes header found"),
@@ -111,10 +143,31 @@ class GitHubUserFetcherTest(
         const val SUCCESS_BODY =
             """
             {
-                "id": "12345",
+                "id": 12345,
                 "login": "john-doe",
                 "name": "John Doe",
                 "email": "john.doe@example.com",
+                "avatar_url": "https://example.com/avatar.jpg"
+            }
+            """.trimIndent()
+
+        const val NULLABLE_PROFILE_FIELDS_BODY =
+            """
+            {
+                "id": 12345,
+                "login": "john-doe",
+                "name": null,
+                "email": null,
+                "avatar_url": "https://example.com/avatar.jpg"
+            }
+            """.trimIndent()
+
+        const val MISSING_ID_BODY =
+            """
+            {
+                "login": "john-doe",
+                "name": null,
+                "email": null,
                 "avatar_url": "https://example.com/avatar.jpg"
             }
             """.trimIndent()

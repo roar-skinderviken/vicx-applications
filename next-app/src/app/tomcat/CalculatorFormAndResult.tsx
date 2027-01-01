@@ -11,10 +11,14 @@ import {hasOneOfRoles} from "@/utils/authUtils"
 import PreviousCalculations from "@/app/tomcat/PreviousCalculations"
 import ButtonWithSpinner from "@/components/ButtonWithSpinner"
 import {extractUserOrSignOut} from "@/auth/tokenUtils"
+import {HelperText} from "flowbite-react"
 import {createClient, gql, fetchExchange} from "urql"
 
 export const CALC_PUBLIC_GRAPHQL_URL = "/api/graphql/calculator"
 export const CALC_RESTRICTED_GRAPHQL_URL = "/api/user/calculator"
+
+const CALCULATION_ERROR_MESSAGE = "Could not complete the calculation. Please try again."
+const HISTORY_ERROR_MESSAGE = "The calculation succeeded, but previous results could not be loaded."
 
 enum CalculatorOperation {
     PLUS = 'PLUS',
@@ -96,6 +100,7 @@ const CalculatorFormAndResult = () => {
     const [currentPreviousResultPage, setCurrentPreviousResultPage] = useState(0)
     const [hasMorePreviousResults, setHasMorePreviousResults] = useState(false)
     const [isLoading, setIsLoading] = useState<boolean>(false)
+    const [apiError, setApiError] = useState<string>()
 
     const methods = useForm<CalculatorFormData>({
         resolver: yupResolver(calculatorYupSchema),
@@ -116,6 +121,9 @@ const CalculatorFormAndResult = () => {
     const fetchPreviousCalculations = async (pageNumber: number, replaceResults = false) => {
         const response = await publicApiClient()
             .query(previousResultsQuery, {page: pageNumber}).toPromise()
+        if (response.error || !response.data) {
+            throw response.error ?? new Error("No calculation history was returned")
+        }
         const innerResult = response.data.getAllCalculations
         setHasMorePreviousResults(innerResult.page < innerResult.totalPages - 1)
         setPreviousResults(prev => replaceResults ? innerResult.calculations : [...prev, ...innerResult.calculations])
@@ -149,6 +157,7 @@ const CalculatorFormAndResult = () => {
     /** Creates a calculation and waits for the initial history page to refresh. */
     const onSubmit = async (formData: CalculatorFormData) => {
         setIsLoading(true)
+        setApiError(undefined)
         setResult(undefined)
         setCurrentPreviousResultPage(0)
         setPreviousResults([])
@@ -170,14 +179,18 @@ const CalculatorFormAndResult = () => {
                 })
                 .toPromise()
             if (result.error) {
-                console.debug("Error:", result.error)
+                setApiError(CALCULATION_ERROR_MESSAGE)
                 return
             }
 
             setResult(result.data.createCalculation)
-            await fetchPreviousCalculations(0)
-        } catch (error) {
-            console.debug("Error:", error)
+            try {
+                await fetchPreviousCalculations(0)
+            } catch {
+                setApiError(HISTORY_ERROR_MESSAGE)
+            }
+        } catch {
+            setApiError(CALCULATION_ERROR_MESSAGE)
         } finally {
             setIsLoading(false)
         }
@@ -185,6 +198,11 @@ const CalculatorFormAndResult = () => {
 
     return (
         <div className="container mx-auto my-10 text-center">
+            {apiError && (
+                <div role="alert" className="mb-4">
+                    <HelperText color="failure">{apiError}</HelperText>
+                </div>
+            )}
             <div className="flex justify-center">
                 <FormProvider {...methods}>
                     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 max-w-md">

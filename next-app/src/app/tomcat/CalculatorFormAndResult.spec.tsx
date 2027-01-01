@@ -215,6 +215,25 @@ describe("CalculatorFormAndResult", () => {
         it("calls Next route API endpoint with subtract when user has role 'USER'", async () =>
             await runCalculationTest("MINUS", true))
 
+        it("viser feilmelding når GraphQL-beregningen feiler", async () => {
+            mockGetSession.mockResolvedValueOnce({
+                ...validSession,
+                user: sessionUser(["GITHUB_USER"])
+            })
+            setupGraphQLMocks(jest.fn(() => ({
+                toPromise: jest.fn().mockResolvedValue({
+                    error: new Error("Authentication is required")
+                }),
+            })))
+
+            fireEvent.click(screen.getByRole("button", {name: "Add"}))
+
+            expect(await screen.findByRole("alert")).toHaveTextContent(
+                "Could not complete the calculation. Please try again."
+            )
+            expect(screen.getByRole("alert")).not.toHaveTextContent("Authentication is required")
+        })
+
         it("displays list of previous results when returned by API", async () => {
             await runCalculationTest("MINUS", true)
 

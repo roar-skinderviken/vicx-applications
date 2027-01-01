@@ -9,7 +9,7 @@ class GitHubUserVmTest :
     BehaviorSpec({
 
         Given("a GitHubUserVm with all values set to empty") {
-            val sut = GitHubUserVm("", "", "", "", "")
+            val sut = GitHubUserVm(id = 0L)
 
             When("calling isEmpty") {
                 val isEmpty = sut.isEmpty
@@ -22,11 +22,11 @@ class GitHubUserVmTest :
 
         Given("a GitHubUserVm with at least one value") {
             forAll(
-                Row1(GitHubUserVm("~id~", "", "", "", "")),
-                Row1(GitHubUserVm("", "~login~", "", "", "")),
-                Row1(GitHubUserVm("", "", "~name~", "", "")),
-                Row1(GitHubUserVm("", "", "", "~email~", "")),
-                Row1(GitHubUserVm("", "", "", "", "~avatar~")),
+                Row1(GitHubUserVm(id = 1L)),
+                Row1(GitHubUserVm(id = 0L, login = "~login~")),
+                Row1(GitHubUserVm(id = 0L, name = "~name~")),
+                Row1(GitHubUserVm(id = 0L, email = "~email~")),
+                Row1(GitHubUserVm(id = 0L, avatarUrl = "~avatar~")),
             ) { sut ->
 
                 When("calling isEmpty: $sut") {
@@ -35,6 +35,18 @@ class GitHubUserVmTest :
                     Then("It should not be empty") {
                         isEmpty shouldBe false
                     }
+                }
+            }
+        }
+
+        Given("GitHub-bruker med valgfrie profilfelter som er null") {
+            val sut = GitHubUserVm(id = 0L, login = "~login~")
+
+            When("brukeren sjekkes for å være tom") {
+                val isEmpty = sut.isEmpty
+
+                Then("brukeren skal regnes som gyldig når login er satt") {
+                    isEmpty shouldBe false
                 }
             }
         }

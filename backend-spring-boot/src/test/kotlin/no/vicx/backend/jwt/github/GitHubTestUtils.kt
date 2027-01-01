@@ -5,7 +5,7 @@ import no.vicx.backend.jwt.github.vm.GitHubUserVm
 object GitHubTestUtils {
     val githubUserInTest =
         GitHubUserVm(
-            "12345",
+            12345L,
             "john-doe",
             "John Doe",
             "john.doe@example.com",
