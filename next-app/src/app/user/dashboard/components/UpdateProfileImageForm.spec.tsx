@@ -4,7 +4,7 @@ import {delayedResponse} from "@/testUtils"
 import {mockGetSession, mockOnCancel, validSession} from "@/app/user/dashboard/components/updateFormTestUtils"
 
 const mockGifFile = new File(["file content"], "gif-file.gif", {type: "image/gif"})
-const mockPngFile = new File(["file content"], "png-file.png", {type: "image/png"})
+const createPngFile = () => new File(["file content"], "png-file.png", {type: "image/png"})
 
 const mockOnUploadSuccess = jest.fn()
 
@@ -20,7 +20,7 @@ const setupForm = async () =>
 
 const setupForSubmit = async () => {
     const fileInput = screen.getByTestId("image-update-file-input")
-    await act(() => fireEvent.change(fileInput, {target: {files: [mockPngFile]}}))
+    await act(() => fireEvent.change(fileInput, {target: {files: [createPngFile()]}}))
 }
 
 describe("UpdateProfileImageForm", () => {
@@ -67,10 +67,11 @@ describe("UpdateProfileImageForm", () => {
         })
 
         it("displays file size validation error message given too large file", async () => {
-            Object.defineProperty(mockPngFile, "size", {value: 60_000}) // 60 KB
+            const oversizedPngFile = createPngFile()
+            Object.defineProperty(oversizedPngFile, "size", {value: 60_000}) // 60 KB
 
             const fileInput = screen.getByTestId("image-update-file-input")
-            await act(() => fireEvent.change(fileInput, {target: {files: [mockPngFile]}}))
+            await act(() => fireEvent.change(fileInput, {target: {files: [oversizedPngFile]}}))
 
             expect(screen.queryByText("File size must not exceed 50 KB")).toBeInTheDocument()
         })

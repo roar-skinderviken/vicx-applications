@@ -1,4 +1,4 @@
-import {fireEvent, render, screen, waitFor} from "@testing-library/react"
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react"
 import PreviousCalculations, {formatDate} from "@/app/tomcat/PreviousCalculations"
 import {CalculationResult} from "@/app/tomcat/CalculatorFormAndResult"
 import resetAllMocks = jest.resetAllMocks
@@ -208,8 +208,10 @@ describe("PreviousCalculations", () => {
             fetchMoreButton = screen.getByRole("button", {name: "Fetch more"})
         })
 
-        it("calls onDeleteItems callback when 'Delete selected' is clicked", () => {
-            fireEvent.click(deleteSelectedButton)
+        it("calls onDeleteItems callback when 'Delete selected' is clicked", async () => {
+            await act(async () => {
+                fireEvent.click(deleteSelectedButton)
+            })
 
             expect(mockOnDelete).toHaveBeenCalledWith([1])
         })
@@ -222,16 +224,22 @@ describe("PreviousCalculations", () => {
             }))
 
             // Act
-            fireEvent.click(deleteSelectedButton)
+            await act(async () => {
+                fireEvent.click(deleteSelectedButton)
+            })
 
             // Assert
             expect(screen.queryByText("Loading...")).toBeInTheDocument()
-            finishDelete()
+            await act(async () => {
+                finishDelete()
+            })
             await waitFor(() => expect(screen.queryByText("Loading...")).not.toBeInTheDocument())
         })
 
-        it("calls onFetchMore callback when 'Fetch more' is clicked", () => {
-            fireEvent.click(fetchMoreButton)
+        it("calls onFetchMore callback when 'Fetch more' is clicked", async () => {
+            await act(async () => {
+                fireEvent.click(fetchMoreButton)
+            })
 
             expect(mockOnFetchMore).toHaveBeenCalled()
         })
@@ -244,11 +252,15 @@ describe("PreviousCalculations", () => {
             }))
 
             // Act
-            fireEvent.click(fetchMoreButton)
+            await act(async () => {
+                fireEvent.click(fetchMoreButton)
+            })
 
             // Assert
             expect(screen.queryByText("Loading...")).toBeInTheDocument()
-            finishFetch()
+            await act(async () => {
+                finishFetch()
+            })
             await waitFor(() => expect(screen.queryByText("Loading...")).not.toBeInTheDocument())
         })
 
@@ -257,7 +269,9 @@ describe("PreviousCalculations", () => {
             mockOnFetchMore.mockRejectedValueOnce(new Error("request failed"))
 
             // Act
-            fireEvent.click(fetchMoreButton)
+            await act(async () => {
+                fireEvent.click(fetchMoreButton)
+            })
 
             // Assert
             await waitFor(() => {
@@ -271,7 +285,9 @@ describe("PreviousCalculations", () => {
             mockOnDelete.mockRejectedValueOnce(new Error("request failed"))
 
             // Act
-            fireEvent.click(deleteSelectedButton)
+            await act(async () => {
+                fireEvent.click(deleteSelectedButton)
+            })
 
             // Assert
             await waitFor(() => {

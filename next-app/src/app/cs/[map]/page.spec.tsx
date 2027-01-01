@@ -1,12 +1,39 @@
 import {render, screen} from "@testing-library/react"
-import SmokesPage from "@/app/cs/[map]/page"
+import SmokesPage, {generateMetadata, generateStaticParams} from "@/app/cs/[map]/page"
 import {notFound} from "next/navigation"
+import {MAPS} from "@/app/cs/mapEntries"
 
 jest.mock("next/navigation", () => ({
     notFound: jest.fn()
 }))
 
 describe("SmokesPage", () => {
+    describe("Metadata", () => {
+        it("genererer metadata for et kjent kart", async () => {
+            const metadata = await generateMetadata({params: Promise.resolve({map: "Mirage"})})
+
+            expect(metadata).toEqual({
+                title: "Mirage Smoke Places | VICX",
+                description: "Discover the best smoke places for Mirage in Counter Strike."
+            })
+        })
+
+        it("genererer metadata for et ukjent kart", async () => {
+            const metadata = await generateMetadata({params: Promise.resolve({map: "Unknown"})})
+
+            expect(metadata).toEqual({
+                title: "Map Not Found | VICX",
+                description: "The specified map could not be found. Check out other Counter Strike smokes."
+            })
+        })
+    })
+
+    it("genererer statiske ruter for alle kart", async () => {
+        await expect(generateStaticParams()).resolves.toEqual(
+            MAPS.map(({name}) => ({map: name}))
+        )
+    })
+
     describe("Layout", () => {
         const SELECTED_MAP = "Mirage"
 

@@ -15,6 +15,7 @@ const config: Config = {
     moduleNameMapper: {
         "^@/constants/(.*)$": '<rootDir>/src/constants/$1',
         "^@/components/(.*)$": '<rootDir>/src/components/$1',
+        "^@/(.*)$": '<rootDir>/src/$1',
         // Add any other aliases here
     },
 
