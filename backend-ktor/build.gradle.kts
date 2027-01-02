@@ -48,7 +48,9 @@ dependencies {
 
     testImplementation(libs.bundles.kotlin.test)
     testImplementation(libs.ktor.server.test.host)
-    implementation(libs.embedded.postgres) // TODO
+    implementation(libs.embedded.postgres)
+    runtimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8)
+    runtimeOnly(libs.embedded.postgres.binaries.linux.arm64v8)
 }
 
 tasks.named<Jar>("jar") {

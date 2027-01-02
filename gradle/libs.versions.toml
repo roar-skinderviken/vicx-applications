@@ -27,6 +27,7 @@ postgres-version = "42.7.15"
 flyway-version = "13.15.0"
 hikari-version = "7.1.0"
 embedded-postgres-version = "2.2.3"
+embedded-postgres-binaries-version = "14.25.0"
 graphql-kotlin-version = "11.1.0"
 
 spring-security-crypto-version = "7.2.1"
@@ -76,6 +77,8 @@ hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikari-version" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway-version" }
 flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway-version" }
 embedded-postgres = { module = "io.zonky.test:embedded-postgres", version.ref = "embedded-postgres-version" }
+embedded-postgres-binaries-darwin-arm64v8 = { module = "io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8", version.ref = "embedded-postgres-binaries-version" }
+embedded-postgres-binaries-linux-arm64v8 = { module = "io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8", version.ref = "embedded-postgres-binaries-version" }
 
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed-version" }
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed-version" }
