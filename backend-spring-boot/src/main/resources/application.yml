@@ -21,6 +21,12 @@ recaptcha:
 spring:
   main:
     banner-mode: off
+  http:
+    serviceclient:
+      recaptcha-api:
+        base-url: https://www.google.com/recaptcha/api
+      github-api:
+        base-url: https://api.github.com
 
 # GraphQL test fails with this
 #  threads:

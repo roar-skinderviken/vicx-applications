@@ -1,111 +1,83 @@
 package no.vicx.backend.user.service
 
-import io.kotest.core.spec.style.BehaviorSpec
-import io.kotest.data.Row2
-import io.kotest.data.forAll
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
-import no.vicx.backend.user.service.RecaptchaService.Companion.RECAPTCHA_VERIFY_BASE_URL
-import no.vicx.backend.user.service.RecaptchaService.Companion.SECRET_REQUEST_PARAMETER
-import no.vicx.backend.user.service.RecaptchaService.Companion.SITE_VERIFY_PATH
-import no.vicx.backend.user.service.RecaptchaService.Companion.TOKEN_RESPONSE_PARAMETER
-import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.restclient.test.autoconfigure.RestClientTest
-import org.springframework.http.MediaType
-import org.springframework.test.web.client.MockRestServiceServer
-import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
-import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
-import org.springframework.web.util.UriComponentsBuilder
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import no.vicx.backend.user.client.RecaptchaApi
+import no.vicx.backend.user.vm.RecaptchaResponseVm
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 
-@RestClientTest(RecaptchaService::class)
-class RecaptchaServiceTest(
-    mockServer: MockRestServiceServer,
-    sut: RecaptchaService,
-    @Value($$"${recaptcha.secret}") recaptchaSecret: String,
-) : BehaviorSpec({
+class RecaptchaServiceTest :
+    StringSpec({
+        "returns true when reCAPTCHA accepts the token" {
+            // Arrange
+            val api = mockk<RecaptchaApi>()
+            every { api.verify(TEST_SECRET, TOKEN_IN_TEST) } returns
+                ResponseEntity.ok(RecaptchaResponseVm(success = true))
+            val sut = RecaptchaService(api, TEST_SECRET)
 
-        val expectedUrl =
-            UriComponentsBuilder
-                .fromUriString("$RECAPTCHA_VERIFY_BASE_URL$SITE_VERIFY_PATH")
-                .queryParam(SECRET_REQUEST_PARAMETER, recaptchaSecret)
-                .queryParam(TOKEN_RESPONSE_PARAMETER, TOKEN_IN_TEST)
-                .build()
-                .toUri()
+            // Act
+            val result = sut.verifyToken(TOKEN_IN_TEST)
 
-        Given("request with valid reCAPTCHA token") {
-            mockServer
-                .expect(requestTo(expectedUrl))
-                .andRespond(
-                    withSuccess(VALID_RESPONSE_BODY, MediaType.APPLICATION_JSON),
-                )
-
-            When("calling verifyToken") {
-                val result = sut.verifyToken(TOKEN_IN_TEST)
-
-                Then("expect true") {
-                    result shouldBe true
-                }
-            }
+            // Assert
+            result shouldBe true
+            verify(exactly = 1) { api.verify(TEST_SECRET, TOKEN_IN_TEST) }
         }
 
-        Given("error response") {
-            mockServer
-                .expect(requestTo(expectedUrl))
-                .andRespond(
-                    withSuccess(ERROR_RESPONSE_BODY, MediaType.APPLICATION_JSON),
-                )
+        "returns false when reCAPTCHA rejects the token" {
+            // Arrange
+            val api = mockk<RecaptchaApi>()
+            every { api.verify(TEST_SECRET, TOKEN_IN_TEST) } returns
+                ResponseEntity.ok(RecaptchaResponseVm(success = false))
+            val sut = RecaptchaService(api, TEST_SECRET)
 
-            When("calling verifyToken") {
-                val result = sut.verifyToken(TOKEN_IN_TEST)
+            // Act
+            val result = sut.verifyToken(TOKEN_IN_TEST)
 
-                Then("expect false") {
-                    result shouldBe false
-                }
-            }
+            // Assert
+            result shouldBe false
+            verify(exactly = 1) { api.verify(TEST_SECRET, TOKEN_IN_TEST) }
         }
 
-        Given("partial responses") {
-            forAll(
-                Row2("Empty body", ""),
-                Row2("Empty JSON object", "{}"),
-                // Funker ikke lenger med SB 4 Row2("JSON object with null field", "{\"success\": null}"),
-            ) { description, body ->
-                When("calling verifyToken: $description") {
-                    mockServer
-                        .expect(requestTo(expectedUrl))
-                        .andRespond(
-                            withSuccess(body, MediaType.APPLICATION_JSON),
-                        )
+        "returns false when the response body is missing" {
+            // Arrange
+            val api = mockk<RecaptchaApi>()
+            every { api.verify(TEST_SECRET, TOKEN_IN_TEST) } returns
+                ResponseEntity.status(HttpStatus.OK).build()
 
-                    val result = sut.verifyToken(TOKEN_IN_TEST)
+            val sut = RecaptchaService(api, TEST_SECRET)
 
-                    Then("expect false") {
-                        result shouldBe false
-                    }
-                }
+            // Act
+            val result = sut.verifyToken(TOKEN_IN_TEST)
+
+            // Assert
+            result shouldBe false
+            verify(exactly = 1) { api.verify(TEST_SECRET, TOKEN_IN_TEST) }
+        }
+
+        "propagates API failures" {
+            // Arrange
+            val api = mockk<RecaptchaApi>()
+            val failure = IllegalStateException("reCAPTCHA request failed")
+            every { api.verify(TEST_SECRET, TOKEN_IN_TEST) } throws failure
+            val sut = RecaptchaService(api, TEST_SECRET)
+
+            // Act
+            val thrown = shouldThrow<IllegalStateException> {
+                sut.verifyToken(TOKEN_IN_TEST)
             }
+
+            // Assert
+            thrown shouldBe failure
+            verify(exactly = 1) { api.verify(TEST_SECRET, TOKEN_IN_TEST) }
         }
     }) {
     private companion object {
+        const val TEST_SECRET = "~recaptcha-secret~"
         const val TOKEN_IN_TEST = "~token~"
-
-        const val VALID_RESPONSE_BODY =
-            """
-            {
-                "success": true,
-                "challenge_ts": "~challenge_ts~",
-                "hostname": "~hostname~",
-                "error-codes": []
-            }
-            """.trimIndent()
-
-        const val ERROR_RESPONSE_BODY =
-            """
-            {
-                "success": false,
-                "challenge_ts": "~challenge_ts~",
-                "hostname": "~hostname~",
-                "error-codes": ["Some error"]
-            }
-            """.trimIndent()
     }
 }

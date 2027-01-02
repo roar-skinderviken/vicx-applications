@@ -53,17 +53,15 @@ class SecurityConfig {
         opaqueTokenIntrospector: OpaqueTokenIntrospector,
         jwtAuthenticationConverter: JwtAuthenticationConverter,
     ): AuthenticationManagerResolver<HttpServletRequest> {
-        val jwtProviderManager =
-            ProviderManager(
-                JwtAuthenticationProvider(jwtDecoder).apply {
-                    setJwtAuthenticationConverter(jwtAuthenticationConverter)
-                },
-            )
+        val jwtProviderManager = ProviderManager(
+            JwtAuthenticationProvider(jwtDecoder).apply {
+                setJwtAuthenticationConverter(jwtAuthenticationConverter)
+            },
+        )
 
-        val opaqueTokenProviderManager =
-            ProviderManager(
-                OpaqueTokenAuthenticationProvider(opaqueTokenIntrospector),
-            )
+        val opaqueTokenProviderManager = ProviderManager(
+            OpaqueTokenAuthenticationProvider(opaqueTokenIntrospector),
+        )
 
         return AuthenticationManagerResolver { request ->
             if (JwtUtils.detectJwtToken(request)) {

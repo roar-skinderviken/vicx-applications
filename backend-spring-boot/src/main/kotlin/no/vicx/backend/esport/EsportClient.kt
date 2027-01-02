@@ -15,12 +15,11 @@ class EsportClient(
     webClientBuilder: WebClient.Builder,
     @Value($$"${esport.token}") token: String,
 ) {
-    private val webClient =
-        webClientBuilder
-            .baseUrl(PANDASCORE_BASE_URL)
-            .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
-            .defaultHeader(HttpHeaders.AUTHORIZATION, "$BEARER_PREFIX$token")
-            .build()
+    private val webClient = webClientBuilder
+        .baseUrl(PANDASCORE_BASE_URL)
+        .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+        .defaultHeader(HttpHeaders.AUTHORIZATION, "$BEARER_PREFIX$token")
+        .build()
 
     fun getMatches(matchType: MatchType): Flux<EsportMatchVm> =
         webClient
