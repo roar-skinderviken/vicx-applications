@@ -9,29 +9,79 @@ on:
     - cron: '16 0 * * 0'
 
 jobs:
-  analyze:
-    name: Analyze (${{ matrix.language }})
+  changes:
+    name: Detect CodeQL changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      actions: ${{ github.event_name == 'schedule' && 'true' || steps.paths.outputs.actions }}
+      jvm: ${{ github.event_name == 'schedule' && 'true' || steps.paths.outputs.jvm }}
+      javascript: ${{ github.event_name == 'schedule' && 'true' || steps.paths.outputs.javascript }}
+      python: ${{ github.event_name == 'schedule' && 'true' || steps.paths.outputs.python }}
+    steps:
+      - name: Checkout repository
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed code areas
+        id: paths
+        if: ${{ github.event_name != 'schedule' }}
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          base: ${{ github.ref_name }}
+          filters: |
+            actions:
+              - '.github/workflows/**'
+              - '.github/actions/**'
+              - '.github/codeql/**'
+              - 'codeql-config.yml'
+              - 'codeql-config.yaml'
+            jvm:
+              - 'backend-spring-boot/**'
+              - 'backend-ktor/**'
+              - 'auth-server/**'
+              - 'database/**'
+              - 'spring-boot-client/**'
+              - 'buildSrc/**'
+              - 'gradle/**'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle.properties'
+              - 'gradlew'
+              - 'gradlew.bat'
+              - 'next-app/build.gradle.kts'
+              - '.github/workflows/codeql.yml'
+              - '.github/codeql/**'
+              - 'codeql-config.yml'
+              - 'codeql-config.yaml'
+            javascript:
+              - 'next-app/**'
+              - '.github/workflows/codeql.yml'
+              - '.github/codeql/**'
+              - 'codeql-config.yml'
+              - 'codeql-config.yaml'
+            python:
+              - 'backend-python/**'
+              - '.github/workflows/codeql.yml'
+              - '.github/codeql/**'
+              - 'codeql-config.yml'
+              - 'codeql-config.yaml'
+
+  analyze-actions:
+    name: Analyze (actions)
+    if: ${{ needs.changes.outputs.actions == 'true' }}
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
     permissions:
       security-events: write
       packages: read
       contents: read
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - language: actions
-            build-mode: none
-          - language: java-kotlin
-            build-mode: manual
-          - language: javascript-typescript
-            build-mode: none
-          - language: python
-            build-mode: none
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,26 +89,98 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix['build-mode'] }}
+          languages: actions
+          build-mode: none
 
-      - name: Setup Java (only for Gradle)
-        if: matrix.build-mode == 'manual'
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:actions"
+
+  analyze-jvm:
+    name: Analyze (java-kotlin)
+    if: ${{ needs.changes.outputs.jvm == 'true' }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      security-events: write
+      packages: read
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '24'
+          java-version: '25'
           cache: gradle
 
-      - name: Setup Gradle (only for Java/Kotlin)
-        if: matrix.build-mode == 'manual'
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Build Java/Kotlin project
-        if: matrix.build-mode == 'manual'
         run: ./gradlew build --no-daemon --no-build-cache -x test
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          category: "/language:${{ matrix.language }}"
+          category: "/language:java-kotlin"
+
+  analyze-javascript:
+    name: Analyze (javascript-typescript)
+    if: ${{ needs.changes.outputs.javascript == 'true' }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      security-events: write
+      packages: read
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:javascript-typescript"
+
+  analyze-python:
+    name: Analyze (python)
+    if: ${{ needs.changes.outputs.python == 'true' }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      security-events: write
+      packages: read
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:python"

@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 plugins {
     id("vicx-library")
@@ -7,14 +5,8 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint")
 }
 
-configure<KotlinJvmProjectExtension> {
-    jvmToolchain(24)
-    compilerOptions {
-        freeCompilerArgs.add("-Xjsr305=strict")
-    }
-}
+val versionCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-configure<KtlintExtension> {
-    val catalog = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
-    version = catalog.findVersion("ktlint-version").orElseThrow().requiredVersion
+ktlint {
+    version = versionCatalog.findVersion("ktlint.cli.version").get().requiredVersion
 }
