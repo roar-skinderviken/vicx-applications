@@ -16,6 +16,7 @@ jobs:
   run-tests:
     if: ${{ github.event.pull_request }}
     uses: ./.github/workflows/gradle-run-tests.yml
+    secrets: inherit
     with:
       moduleName: "backend-ktor"
     permissions:
@@ -24,8 +25,7 @@ jobs:
   build-and-push-docker:
     if: ${{ !github.event.pull_request }}
     uses: ./.github/workflows/docker-build-template.yml
-    secrets:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    secrets: inherit
     with:
       moduleName: "backend-ktor"
     permissions:
