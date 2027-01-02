@@ -16,7 +16,6 @@ jobs:
   run-tests:
     if: ${{ github.event.pull_request }}
     uses: ./.github/workflows/gradle-run-tests.yml
-    secrets: inherit
     with:
       moduleName: "auth-server"
     permissions:
@@ -25,7 +24,8 @@ jobs:
   build-and-push-docker:
     if: ${{ !github.event.pull_request }}
     uses: ./.github/workflows/docker-build-template.yml
-    secrets: inherit
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     with:
       moduleName: "auth-server"
     permissions:
