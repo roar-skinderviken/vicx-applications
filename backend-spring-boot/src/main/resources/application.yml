@@ -33,10 +33,9 @@ spring:
       github-api:
         base-url: https://api.github.com
 
-# GraphQL test fails with this
-#  threads:
-#    virtual:
-#      enabled: true
+  threads:
+    virtual:
+      enabled: true
 
   security:
     oauth2:
@@ -93,15 +92,15 @@ spring:
 management:
   server:
     port: 8082
-#  health: # alternative, disable all and enable those required
-#    defaults:
-#      enabled: false
-#    livenessstate:
-#      enabled: true
-#    readinessState:
-#      enabled: true
-#    db:
-#      enabled: true
+  #  health: # alternative, disable all and enable those required
+  #    defaults:
+  #      enabled: false
+  #    livenessstate:
+  #      enabled: true
+  #    readinessState:
+  #      enabled: true
+  #    db:
+  #      enabled: true
   endpoints:
     web:
       exposure:

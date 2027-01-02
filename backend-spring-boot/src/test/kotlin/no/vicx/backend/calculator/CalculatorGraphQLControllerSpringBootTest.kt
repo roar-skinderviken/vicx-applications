@@ -18,6 +18,7 @@ import org.springframework.http.MediaType
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -38,7 +39,7 @@ class CalculatorGraphQLControllerSpringBootTest(
         Given("deleteCalculations with mocked environment") {
 
             When("deleteCalculations without bearer") {
-                val resultActions = mockMvc.perform(buildRequest(VALID_DELETE_BODY_IN_TEST, false))
+                val resultActions = mockMvc.performGraphQLRequest(buildRequest(VALID_DELETE_BODY_IN_TEST, false))
 
                 Then("expect Unauthorized") {
                     resultActions
@@ -53,7 +54,7 @@ class CalculatorGraphQLControllerSpringBootTest(
             When("deleteCalculations with ids for other user") {
                 every { calculatorSecurityService.isAllowedToDelete(any(), any()) } returns false
 
-                val resultActions = mockMvc.perform(buildRequest(VALID_DELETE_BODY_IN_TEST, true))
+                val resultActions = mockMvc.performGraphQLRequest(buildRequest(VALID_DELETE_BODY_IN_TEST, true))
 
                 Then("expect Forbidden") {
                     resultActions
@@ -68,7 +69,7 @@ class CalculatorGraphQLControllerSpringBootTest(
             When("deleteCalculations with ids for current user") {
                 every { calculatorSecurityService.isAllowedToDelete(any(), any()) } returns true
 
-                val resultActions = mockMvc.perform(buildRequest(VALID_DELETE_BODY_IN_TEST, true))
+                val resultActions = mockMvc.performGraphQLRequest(buildRequest(VALID_DELETE_BODY_IN_TEST, true))
 
                 Then("expect OK") {
                     resultActions
@@ -92,7 +93,7 @@ class CalculatorGraphQLControllerSpringBootTest(
                             useAuthenticatedUser,
                         )
 
-                    val resultActions = mockMvc.perform(buildRequest(VALID_CREATE_BODY_IN_TEST, useAuthenticatedUser))
+                    val resultActions = mockMvc.performGraphQLRequest(buildRequest(VALID_CREATE_BODY_IN_TEST, useAuthenticatedUser))
 
                     Then("expect OK") {
                         resultActions
@@ -121,6 +122,16 @@ class CalculatorGraphQLControllerSpringBootTest(
                         header(HttpHeaders.AUTHORIZATION, AUTH_HEADER_IN_TEST)
                     }
                 }
+
+        private fun MockMvc.performGraphQLRequest(requestBuilder: MockHttpServletRequestBuilder) =
+            perform(requestBuilder).let { resultActions ->
+                val mvcResult = resultActions.andReturn()
+                if (mvcResult.request.isAsyncStarted) {
+                    perform(asyncDispatch(mvcResult))
+                } else {
+                    resultActions
+                }
+            }
 
         const val VALID_DELETE_BODY_IN_TEST: String =
             """
