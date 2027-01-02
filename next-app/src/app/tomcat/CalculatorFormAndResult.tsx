@@ -19,6 +19,8 @@ export const CALC_RESTRICTED_GRAPHQL_URL = "/api/user/calculator"
 
 const CALCULATION_ERROR_MESSAGE = "Could not complete the calculation. Please try again."
 const HISTORY_ERROR_MESSAGE = "The calculation succeeded, but previous results could not be loaded."
+const MIN_CALCULATOR_VALUE = -999_999_999
+const MAX_CALCULATOR_VALUE = 999_999_999
 
 enum CalculatorOperation {
     PLUS = 'PLUS',
@@ -69,15 +71,18 @@ const restrictedApiClient = () => createClient({
     preferGetMethod: false
 })
 
+const calculatorValueSchema = (label: string) =>
+    yup
+        .number()
+        .typeError(`${label} must be a number`)
+        .required(`${label} is required`)
+        .integer(`${label} must be an integer`)
+        .min(MIN_CALCULATOR_VALUE, `${label} must be at least ${MIN_CALCULATOR_VALUE}`)
+        .max(MAX_CALCULATOR_VALUE, `${label} must be at most ${MAX_CALCULATOR_VALUE}`)
+
 const calculatorYupSchema = yup.object({
-    firstValue: yup
-        .number()
-        .typeError("First value must be a number")
-        .required("First value is required"),
-    secondValue: yup
-        .number()
-        .typeError("Second value must be a number")
-        .required("Second value is required"),
+    firstValue: calculatorValueSchema("First value"),
+    secondValue: calculatorValueSchema("Second value"),
     operation: yup
         .string()
         .required("Operation is required"),

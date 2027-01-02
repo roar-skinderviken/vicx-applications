@@ -6,6 +6,9 @@ import no.vicx.ktor.db.model.CalcEntry
 import no.vicx.ktor.db.model.CalculatorOperation
 import no.vicx.ktor.db.repository.CalculatorRepository
 
+private const val MIN_CALCULATOR_VALUE = -999_999_999L
+private const val MAX_CALCULATOR_VALUE = 999_999_999L
+
 class CalculatorService(
     private val calculatorRepository: CalculatorRepository,
 ) {
@@ -26,6 +29,13 @@ class CalculatorService(
         operation: CalculatorOperation,
         username: String?,
     ): CalcVm {
+        require(
+            firstValue in MIN_CALCULATOR_VALUE..MAX_CALCULATOR_VALUE &&
+                secondValue in MIN_CALCULATOR_VALUE..MAX_CALCULATOR_VALUE,
+        ) {
+            "Calculator values must be between -999999999 and 999999999"
+        }
+
         val result = when (operation) {
             CalculatorOperation.PLUS -> (firstValue + secondValue)
             CalculatorOperation.MINUS -> (firstValue - secondValue)

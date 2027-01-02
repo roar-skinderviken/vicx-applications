@@ -122,6 +122,33 @@ describe("CalculatorFormAndResult", () => {
             await setupForSubmit()
         })
 
+        it("accepts values at the bounds", async () => {
+            await changeInputValue("First Value", "-999999999")
+            await changeInputValue("Second Value", "999999999")
+
+            expect(screen.getByRole("button", {name: "Add"})).toBeEnabled()
+        })
+
+        it("displays a validation error when the first value exceeds the upper bound", async () => {
+            await changeInputValue("First Value", "1000000000")
+
+            expect(screen.getByText("First value must be at most 999999999")).toBeInTheDocument()
+            expect(screen.getByRole("button", {name: "Add"})).toBeDisabled()
+        })
+
+        it("displays a validation error when the second value is below the lower bound", async () => {
+            await changeInputValue("Second Value", "-1000000000")
+
+            expect(screen.getByText("Second value must be at least -999999999")).toBeInTheDocument()
+            expect(screen.getByRole("button", {name: "Add"})).toBeDisabled()
+        })
+
+        it("displays a validation error when the value is not an integer", async () => {
+            await changeInputValue("First Value", "1.5")
+
+            expect(screen.getByText("First value must be an integer")).toBeInTheDocument()
+        })
+
         it("enables Add submit button when all fields are valid", () => {
             expect(screen.getByRole("button", {name: "Add"})).toBeEnabled()
         })
@@ -215,7 +242,7 @@ describe("CalculatorFormAndResult", () => {
         it("calls Next route API endpoint with subtract when user has role 'USER'", async () =>
             await runCalculationTest("MINUS", true))
 
-        it("viser feilmelding når GraphQL-beregningen feiler", async () => {
+        it("displays an error when the GraphQL calculation fails", async () => {
             mockGetSession.mockResolvedValueOnce({
                 ...validSession,
                 user: sessionUser(["GITHUB_USER"])
@@ -234,7 +261,7 @@ describe("CalculatorFormAndResult", () => {
             expect(screen.getByRole("alert")).not.toHaveTextContent("Authentication is required")
         })
 
-        it("displays list of previous results when returned by API", async () => {
+        it("displays previous results when returned by API", async () => {
             await runCalculationTest("MINUS", true)
 
             expect(screen.queryByRole("heading", {level: 3})).toHaveTextContent("Previous results on this server")

@@ -6,6 +6,7 @@ import io.kotest.data.Row2
 import io.kotest.data.forAll
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.clearAllMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -79,6 +80,40 @@ class CalculatorServiceTest :
                             calculations shouldHaveSize DEFAULT_PAGE_SIZE
                             page shouldBe expectedPageNumber
                             totalPages shouldBe expectedTotalPages
+                        }
+                    }
+                }
+            }
+        }
+
+        Given("values outside the allowed range") {
+            val outOfRangeRepository: CalculatorRepository = mockk()
+            val outOfRangeService = CalculatorService(outOfRangeRepository)
+
+            forAll(
+                Row2(1_000_000_000L, 0L),
+                Row2(-1_000_000_000L, 0L),
+                Row2(0L, 1_000_000_000L),
+                Row2(0L, -1_000_000_000L),
+            ) { firstValue, secondValue ->
+                When("an operand is outside the allowed range") {
+                    Then("rejects the calculation before saving") {
+                        val exception =
+                            try {
+                                outOfRangeService.calculate(
+                                    firstValue,
+                                    secondValue,
+                                    CalculatorOperation.PLUS,
+                                    null,
+                                )
+                                null
+                            } catch (error: IllegalArgumentException) {
+                                error
+                            }
+
+                        exception shouldNotBe null
+                        coVerify(exactly = 0) {
+                            outOfRangeRepository.save(any<CalcEntry>())
                         }
                     }
                 }

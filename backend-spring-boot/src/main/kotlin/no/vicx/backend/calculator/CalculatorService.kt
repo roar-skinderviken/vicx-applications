@@ -14,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Duration
 import java.time.LocalDateTime
 
+private const val MIN_CALCULATOR_VALUE = -999_999_999L
+private const val MAX_CALCULATOR_VALUE = 999_999_999L
+
 @Service
 @Transactional
 class CalculatorService(
@@ -45,6 +48,13 @@ class CalculatorService(
         operation: CalculatorOperation,
         username: String?,
     ): CalcVm {
+        require(
+            firstValue in MIN_CALCULATOR_VALUE..MAX_CALCULATOR_VALUE &&
+                secondValue in MIN_CALCULATOR_VALUE..MAX_CALCULATOR_VALUE,
+        ) {
+            "Calculator values must be between -999999999 and 999999999"
+        }
+
         val result =
             when (operation) {
                 CalculatorOperation.PLUS -> firstValue + secondValue

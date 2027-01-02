@@ -1,7 +1,9 @@
 package no.vicx.backend.calculator
 
 import io.kotest.assertions.assertSoftly
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
+import io.kotest.data.Row2
 import io.kotest.data.Row6
 import io.kotest.data.forAll
 import io.kotest.matchers.shouldBe
@@ -87,6 +89,7 @@ class CalculatorServiceTest :
                     Row6("minus operation with username", 4L, 3L, CalculatorOperation.MINUS, "user1", 1L),
                     Row6("plus operation without username", 5L, 6L, CalculatorOperation.PLUS, null, 11L),
                     Row6("minus operation without username", 8L, 6L, CalculatorOperation.MINUS, null, 2L),
+                    Row6("values at the bounds", -999_999_999L, 999_999_999L, CalculatorOperation.PLUS, null, 0L),
                 ) { description, first, second, operation, expectedUsername, expectedResult ->
                     When("calling calculate: $description") {
                         val calcVm = sut.calculate(first, second, operation, expectedUsername)
@@ -96,6 +99,32 @@ class CalculatorServiceTest :
                                 result shouldBe expectedResult
                                 username shouldBe expectedUsername
                             }
+                        }
+                    }
+                }
+            }
+
+            Given("values outside the allowed range") {
+                val outOfRangeRepository: CalculatorRepository = mockk(relaxed = true)
+                val outOfRangeService = CalculatorService(outOfRangeRepository, 1.minutes.toJavaDuration())
+
+                forAll(
+                    Row2(1_000_000_000L, 0L),
+                    Row2(-1_000_000_000L, 0L),
+                    Row2(0L, 1_000_000_000L),
+                    Row2(0L, -1_000_000_000L),
+                ) { firstValue, secondValue ->
+                    When("an operand is outside the allowed range") {
+                        Then("rejects the calculation before saving") {
+                            shouldThrow<IllegalArgumentException> {
+                                outOfRangeService.calculate(
+                                    firstValue,
+                                    secondValue,
+                                    CalculatorOperation.PLUS,
+                                    null,
+                                )
+                            }
+                            verify(exactly = 0) { outOfRangeRepository.save(any()) }
                         }
                     }
                 }
