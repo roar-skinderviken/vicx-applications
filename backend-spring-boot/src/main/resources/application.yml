@@ -43,6 +43,8 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${OAUTH2_SERVER:http://localhost:9000/auth-server}
+          audiences:
+            - ${OAUTH2_AUDIENCE:vicx-backend}
           authorities-claim-name: roles
           authority-prefix: ROLE_
 

@@ -14,6 +14,7 @@ fun Application.configureSecurity() {
     val logger = LoggerFactory.getLogger("JWTLogger")
 
     val jwtIssuer = environment.config.property("jwt.issuer").getString()
+    val jwtAudience = environment.config.property("jwt.audience").getString()
     val jwtRealm = environment.config.property("jwt.realm").getString()
     val jwtJwks = "$jwtIssuer/oauth2/jwks"
 
@@ -27,14 +28,11 @@ fun Application.configureSecurity() {
 
             verifier(jwkProvider, jwtIssuer) {
                 acceptLeeway(30) // Add a 30-second leeway for clock skew
+                withAudience(jwtAudience)
             }
 
             validate { credential ->
                 JWTPrincipal(credential.payload)
-//                if (credential.payload.audience.contains(jwtAudience))
-//                    JWTPrincipal(credential.payload)
-//                else
-//                    null
             }
 
             challenge { defaultScheme, realm ->

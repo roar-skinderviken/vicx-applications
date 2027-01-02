@@ -23,6 +23,7 @@ class ApplicationModuleTest :
                             "recaptcha.secret" to "~secret~",
                             "postgres.embedded" to "true",
                             "jwt.issuer" to "http://localhost:9000/auth-server",
+                            "jwt.audience" to "vicx-backend",
                             "jwt.realm" to "~jwt-realm~",
                             "calculator.rate" to "1s",
                             "calculator.max-age" to "10s",

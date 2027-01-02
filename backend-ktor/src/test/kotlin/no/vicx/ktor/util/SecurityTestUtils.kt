@@ -25,12 +25,16 @@ object SecurityTestUtils {
     private val algorithm: Algorithm = Algorithm.RSA256(publicKey, privateKey)
 
     const val USERNAME_IN_TEST = "user1"
+    const val TEST_AUDIENCE = "test-audience"
 
-    val tokenStringInTest: String =
+    val tokenStringInTest: String = createToken(TEST_AUDIENCE)
+    val tokenWithWrongAudienceInTest: String = createToken("another-audience")
+
+    private fun createToken(audience: String): String =
         JWT
             .create()
             .withIssuer("test-issuer")
-//            .withAudience("test-audience")
+            .withAudience(audience)
             .withIssuedAt(Date.from(Instant.now()))
             .withExpiresAt(Date.from(Instant.now().plusSeconds(30)))
             .withHeader(mapOf("alg" to "none"))
@@ -46,7 +50,7 @@ object SecurityTestUtils {
                     JWT
                         .require(algorithm)
                         .withIssuer("test-issuer")
-//                    .withAudience("test-audience")
+                        .withAudience(TEST_AUDIENCE)
                         .build()
                 }
                 validate { credential ->

@@ -29,12 +29,14 @@ class JwtCustomizerConfigTest :
             val jwtEncodingContext: JwtEncodingContext = mockk()
             val authentication: Authentication = mockk()
             val claimsBuilder: JwtClaimsSet.Builder = mockk(relaxed = true)
+            val oAuthProperties: OAuthProperties = mockk()
 
-            val sut = JwtCustomizerConfig().jwtCustomizer()
+            val sut = JwtCustomizerConfig(oAuthProperties).jwtCustomizer()
 
             beforeContainer {
                 clearAllMocks()
 
+                every { oAuthProperties.audience } returns "vicx-backend"
                 every { jwtEncodingContext.getPrincipal<Authentication>() } returns authentication
                 every { jwtEncodingContext.tokenType } returns OAuth2TokenType(OidcParameterNames.ID_TOKEN)
                 every { jwtEncodingContext.claims } returns claimsBuilder
@@ -57,8 +59,11 @@ class JwtCustomizerConfigTest :
 
                 sut.customize(jwtEncodingContext)
 
-                Then("expect only call to claim with roles") {
-                    verifySequence { claimsBuilder.claim(ROLES_CLAIM, listOf("USER")) }
+                Then("expect audience and roles claims") {
+                    verifySequence {
+                        claimsBuilder.audience(listOf("vicx-backend"))
+                        claimsBuilder.claim(ROLES_CLAIM, listOf("USER"))
+                    }
                 }
             }
 
@@ -82,25 +87,25 @@ class JwtCustomizerConfigTest :
                     "No scopes",
                     emptySet(),
                     false,
-                    emptySet(),
+                    emptyList(),
                 ),
                 Row4(
                     "With email scope",
                     setOf(OidcScopes.EMAIL),
                     false,
-                    setOf(EMAIL_CLAIM to "~email~"),
+                    listOf(EMAIL_CLAIM to "~email~"),
                 ),
                 Row4(
                     "With profile scope",
                     setOf(OidcScopes.PROFILE),
                     false,
-                    setOf(NAME_CLAIM to "~name~"),
+                    listOf(NAME_CLAIM to "~name~"),
                 ),
                 Row4(
                     "With profile scope and user has image",
                     setOf(OidcScopes.PROFILE),
                     true,
-                    setOf(NAME_CLAIM to "~name~", IMAGE_CLAIM to "~username~"),
+                    listOf(NAME_CLAIM to "~name~", IMAGE_CLAIM to "~username~"),
                 ),
                 Row4(
                     "With both email and profile scopes and user has image",
@@ -109,7 +114,7 @@ class JwtCustomizerConfigTest :
                         OidcScopes.PROFILE,
                     ),
                     true,
-                    setOf(
+                    listOf(
                         EMAIL_CLAIM to "~email~",
                         NAME_CLAIM to "~name~",
                         IMAGE_CLAIM to "~username~",
@@ -124,11 +129,11 @@ class JwtCustomizerConfigTest :
                     sut.customize(jwtEncodingContext)
 
                     Then("expect calls to claim") {
-                        val allExpected = setOf(ROLES_CLAIM to listOf("USER")) + expectedClaims
+                        val expectedClaimsInOrder = listOf(ROLES_CLAIM to listOf("USER")) + expectedClaims
 
                         verifySequence {
-                            allExpected.forEach { claim ->
-                                claimsBuilder.claim(claim.first, claim.second)
+                            expectedClaimsInOrder.forEach { [name, value] ->
+                                claimsBuilder.claim(name, value)
                             }
                         }
                     }

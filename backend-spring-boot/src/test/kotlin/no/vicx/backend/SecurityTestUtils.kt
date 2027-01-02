@@ -34,6 +34,7 @@ object SecurityTestUtils {
             .expiresAt(Instant.now().plusSeconds(30))
             .header("alg", "none")
             .claim("sub", "user1")
+            .claim("aud", listOf("vicx-backend"))
             .claim("roles", roles)
             .build()
 }

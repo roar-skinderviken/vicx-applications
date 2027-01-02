@@ -16,6 +16,7 @@ default-user:
 oauth:
   client-id: "next-app-client"
   client-secret: ${CLIENT_SECRET:secret}
+  audience: ${OAUTH2_AUDIENCE:vicx-backend}
   redirect-uri: ${REDIRECT_URI:http://localhost:3000/api/auth/callback/next-app-client}
   resource-server: ${RESOURCE_SERVER:http://localhost:8080/backend-spring-boot}
   post-logout-redirect-uri: ${POST_LOGOUT_REDIRECT_URI:http://localhost:3000/}

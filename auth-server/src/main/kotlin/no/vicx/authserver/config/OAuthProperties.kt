@@ -14,6 +14,7 @@ class OAuthProperties(
     @field:NotBlank val redirectUri: String,
     @field:NotBlank val postLogoutRedirectUri: String,
     @field:NotBlank val resourceServer: String,
+    @field:NotBlank val audience: String,
     @field:NotNull var accessTokenTimeToLive: Duration?,
     @field:NotNull var refreshTokenTimeToLive: Duration?,
 )

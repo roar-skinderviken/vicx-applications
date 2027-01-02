@@ -8,11 +8,14 @@ import org.springframework.security.core.Authentication
 import org.springframework.security.oauth2.core.oidc.OidcScopes
 import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames
 import org.springframework.security.oauth2.jwt.JwtClaimsSet
+import org.springframework.security.oauth2.server.authorization.OAuth2TokenType
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer
 
 @Configuration(proxyBeanMethods = false)
-class JwtCustomizerConfig {
+class JwtCustomizerConfig(
+    private val oAuthProperties: OAuthProperties,
+) {
     @Bean
     fun jwtCustomizer() =
         OAuth2TokenCustomizer { jwtEncodingContext: JwtEncodingContext ->
@@ -24,6 +27,10 @@ class JwtCustomizerConfig {
 
             val authentication = jwtEncodingContext.getPrincipal<Authentication>() ?: return@OAuth2TokenCustomizer
             val builder: JwtClaimsSet.Builder = jwtEncodingContext.claims
+
+            if (jwtEncodingContext.tokenType == OAuth2TokenType.ACCESS_TOKEN) {
+                builder.audience(listOf(oAuthProperties.audience))
+            }
 
             builder.claim(
                 ROLES_CLAIM,

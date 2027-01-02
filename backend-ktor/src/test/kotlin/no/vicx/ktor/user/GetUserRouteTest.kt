@@ -17,6 +17,7 @@ import no.vicx.ktor.user.vm.UserVm
 import no.vicx.ktor.util.MiscTestUtils.userModelInTest
 import no.vicx.ktor.util.SecurityTestUtils.USERNAME_IN_TEST
 import no.vicx.ktor.util.SecurityTestUtils.tokenStringInTest
+import no.vicx.ktor.util.SecurityTestUtils.tokenWithWrongAudienceInTest
 
 class GetUserRouteTest :
     RouteTestBase({
@@ -32,6 +33,16 @@ class GetUserRouteTest :
                     response.headers[HttpHeaders.ContentType].orEmpty() shouldContain "application/problem+json"
 
                     coVerify { mockUserRepository wasNot called }
+                }
+            }
+
+            When("requesting /api/user with a token for another audience") {
+                val response = withTestApplicationContext { httpClient ->
+                    httpClient.get(API_USER) { bearerAuth(tokenWithWrongAudienceInTest) }
+                }
+
+                Then("the response status should be Unauthorized") {
+                    response.status shouldBe HttpStatusCode.Unauthorized
                 }
             }
 

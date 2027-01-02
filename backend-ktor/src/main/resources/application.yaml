@@ -8,6 +8,7 @@ ktor:
 
 jwt:
   issuer: "$OAUTH2_SERVER:http://localhost:9000/auth-server"
+  audience: "$OAUTH2_AUDIENCE:vicx-backend"
   realm: "ktor sample app"
 
 esport:

@@ -26,6 +26,7 @@ class OAuthPropertiesTest :
                         "oauth.redirect-uri=~redirect-uri~",
                         "oauth.post-logout-redirect-uri=~post-logout-redirect-uri~",
                         "oauth.resource-server=~resource-server~",
+                        "oauth.audience=~audience~",
                         "oauth.access-token-time-to-live=PT5M",
                         "oauth.refresh-token-time-to-live=PT1H",
                     )
@@ -41,6 +42,7 @@ class OAuthPropertiesTest :
                         redirectUri shouldBe "~redirect-uri~"
                         postLogoutRedirectUri shouldBe "~post-logout-redirect-uri~"
                         resourceServer shouldBe "~resource-server~"
+                        audience shouldBe "~audience~"
                         accessTokenTimeToLive shouldBe Duration.ofMinutes(5)
                         refreshTokenTimeToLive shouldBe Duration.ofHours(1)
                     }
